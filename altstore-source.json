@@ -18,17 +18,24 @@
    "versions": [
     {
      "version": "1.0",
-     "buildVersion": "24",
-     "date": "2026-12-14T18:00:49.364Z",
-     "localizedDescription": "Build 24.",
-     "downloadURL": "https://raw.githubusercontent.com/ImGENERAL/pulse-web/ipa/PULSE-24.ipa",
-     "size": 593776,
+     "buildVersion": "25",
+     "date": "2026-12-14T18:09:11.726Z",
+     "localizedDescription": "Build 25.",
+     "downloadURL": "https://raw.githubusercontent.com/ImGENERAL/pulse-web/ipa/PULSE-25.ipa",
+     "size": 593784,
      "minOSVersion": "16.0"
     }
    ],
    "appPermissions": {
     "entitlements": [
+     "com.apple.developer.healthkit",
+     "com.apple.developer.healthkit.access",
      "com.apple.security.application-groups"
+    ],
+    "backgroundModes": [
+     "bluetooth-central",
+     "fetch",
+     "processing"
     ],
     "privacy": {
      "NSBluetoothAlwaysUsageDescription": "Connects to your WHOOP strap.",
