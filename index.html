@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07090d">
-<meta name="pulse-version" content="202612141808">
+<meta name="pulse-version" content="202612141827">
 <title>PULSE</title>
 <meta name="claude:search" content="PULSE is a personal health app for a WHOOP strap and a Dexcom glucose sensor. It shows recovery, sleep stages, strain, heart rate and glucose as rings and charts, lets you log caffeine, meals and habits with their time, and finds which habits change your sleep and recovery. Dark, phone-style app with a bottom tab bar, like a wearable companion app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1154,9 +1154,24 @@ Object.defineProperty(window,'__p3',{get:()=>({S,today,addDays,fromKey,stressDay
 /* ================= PULSE 3.1: robust sleep, Process sleep, interactive charts, new Sleep tab ================= */
 const SLW=1200; // window: 18:00 the evening before → 14:00 on day k
 const slBase=k=>fromKey(addDays(k,-1)).getTime()+1080*60000;
-function slArrays(k){const prev=S.intraday[addDays(k,-1)],cur=S.intraday[k];const A={hr:new Array(SLW),mv:new Array(SLW),rm:new Array(SLW),tp:new Array(SLW),bs:new Array(SLW)};
- for(let i=0;i<SLW;i++){const src=i<360?prev:cur,j=i<360?1080+i:i-360;A.hr[i]=src?.hr?.[j]||0;const dm=src?.dm?.[j]||0;A.mv[i]=src?.mv?.[j]||0;A.rm[i]=src?.rm?.[j]||0;A.tp[i]=src?.tp?.[j]||0;A.bs[i]=src?.bs?.[j]||0;A.dm=A.dm||new Array(SLW);A.dm[i]=dm}
+function slArrays(k){const prev=S.intraday[addDays(k,-1)],cur=S.intraday[k];const A={hr:new Array(SLW),mv:new Array(SLW),rm:new Array(SLW),tp:new Array(SLW),bs:new Array(SLW),st:new Array(SLW)};
+ for(let i=0;i<SLW;i++){const src=i<360?prev:cur,j=i<360?1080+i:i-360;A.hr[i]=src?.hr?.[j]||0;const dm=src?.dm?.[j]||0;A.mv[i]=src?.mv?.[j]||0;A.rm[i]=src?.rm?.[j]||0;A.tp[i]=src?.tp?.[j]||0;A.bs[i]=src?.bs?.[j]||0;A.st[i]=src?.st?.[j]||0;A.dm=A.dm||new Array(SLW);A.dm[i]=dm}
  return A}
+/* "Back to sleep" (v3.2, from the owner's real nights 2026-12-12: awake 10:10, strap says asleep again 11:05-12:30;
+   2026-12-13: awake 11:24, asleep again 11:57-12:45). If the strap flags sleep again within 75 min of waking, for at
+   least 20 min, and the awake gap had no walking (< 150 steps) and a calm heart rate, the night goes on to that later
+   wake time. The gap minutes are returned so they are counted as awake, not as sleep. */
+function slResume(A,best){let [a,b]=best;const N=A.hr.length,gaps=[];const hv=A.hr.filter(h=>h>0);const calmHR=pct(hv,.5)+10;
+ const fl=i=>A.hr[i]>0&&A.bs[i]>=.5;
+ for(let round=0;round<3;round++){let s=-1;
+  // a real return to sleep: at least 8 of the next 10 minutes flagged (single-minute flags right after waking are noise)
+  for(let i=b+6;i<Math.min(N-10,b+76);i++){if(!fl(i))continue;let n=0;for(let j=i;j<i+10;j++)if(fl(j))n++;if(n>=8){s=i;break}}if(s<0)break;
+  let e=s,gap=0;for(let i=s;i<N;i++){if(A.hr[i]>0&&A.bs[i]>=.5){e=i;gap=0}else if(++gap>25)break}
+  let flagged=0;for(let i=s;i<=e;i++)if(A.bs[i]>=.5)flagged++;if(flagged<20)break;
+  let steps=0;const g=[];for(let i=b+1;i<s;i++){steps+=A.st[i]||0;if(A.hr[i]>0)g.push(A.hr[i])}
+  if(steps>=150||(g.length&&median(g)>calmHR))break;
+  gaps.push([b+1,s-1]);b=e}
+ return {best:[a,b],gaps}}
 function slBlocks(valid,still,minLen){const N=valid.length,sm=new Array(N);for(let i=0;i<N;i++){let a=0,n=0;for(let j=Math.max(0,i-7);j<=Math.min(N-1,i+7);j++){if(valid[j]){n++;if(still[j])a++}}sm[i]=n>=6&&a/n>=.55}
  const blocks=[];let s=-1,gap=0,last=-1;for(let i=0;i<N;i++){if(sm[i]){if(s<0)s=i;last=i;gap=0}else if(s>=0){gap++;if(gap>25){blocks.push([s,last]);s=-1;gap=0}}}if(s>=0)blocks.push([s,last]);
  const best=blocks.sort((x,y)=>(y[1]-y[0])-(x[1]-x[0]))[0];return best&&best[1]-best[0]+1>=minLen?best:null}
@@ -1175,13 +1190,15 @@ sleepAnalysis=function(k){const key='sl'+k;if(memo.has(key))return memo.get(key)
    if(m!=='strap'){const inn=[],out=[];for(let i=0;i<N;i++)if(hr[i]>0)(i>=b[0]&&i<=b[1]?inn:out).push(hr[i]);if(out.length<60){const dh=(S.intraday[addDays(k,-1)]?.hr||[]).slice(480,1080).filter(h=>h>0);out.push(...dh)}if(out.length>=60&&median(inn)>median(out)-(m==='heart'?8:5))continue}
    best=b;method=m;still=st;break}
   if(best&&method==='strap'){while(best[1]>best[0]+60&&A.bs[best[1]]<.5)best[1]--}
+  const gapM=new Uint8Array(N);let resumed=0;
+  if(best&&(method==='strap'||method==='strap+heart')){const r=slResume(A,best);if(r.gaps.length){best=r.best;for(const [x,y] of r.gaps)for(let i=x;i<=y;i++)gapM[i]=1;resumed=r.gaps.length}}
   if(best){const hasMv=Q.hasMv,mvLow=Q.mvLow,hrMed=Q.hrMed;const [a,b]=best,L=b-a+1;
    const sh=[];for(let i=a;i<=b;i++)if(hr[i]>0&&still[i])sh.push(hr[i]);const sMed=median(sh)||median(hr.slice(a,b+1).filter(h=>h>0))||hrMed;
    const hr5=[],mv5=[];for(let i=a;i<=b;i++){let s1=0,n1=0,s2=0,n2=0;for(let j=Math.max(a,i-2);j<=Math.min(b,i+2);j++){if(hr[j]>0){s1+=hr[j];n1++}s2+=mv[j];n2++}hr5.push(n1?s1/n1:0);mv5.push(n2?s2/n2:0)}
    const hp=hr5.filter(x=>x>0),p15=pct(hp,.15),p30=pct(hp,.3),p60=pct(hp,.6);const mb=mv5.filter(x=>x>0);const m40=hasMv&&mb.length?pct(mb,.4):Infinity,m65=hasMv&&mb.length?pct(mb,.65):Infinity;
    const stg=new Array(L);
    for(let x=0;x<L;x++){const i=a+x,pos=x/L;if(hr[i]===0){stg[x]=-1;continue}const moving=hasMv&&mv[i]>mvLow*1.8;const flagSleep=A.bs[i]>=.5;
-    if((!flagSleep&&!still[i]&&(moving||hr[i]>sMed+10))||hr[i]>sMed+15){stg[x]=0;continue}
+    if(gapM[i]||(!flagSleep&&!still[i]&&(moving||hr[i]>sMed+10))||hr[i]>sMed+15){stg[x]=0;continue}
     if(hr5[x]<=(pos<.55?p30:p15)&&mv5[x]<=m40)stg[x]=2;else if(x>60&&hr5[x]>=p60&&mv5[x]<=m65)stg[x]=3;else stg[x]=1}
    const f=stg.slice();for(let x=0;x<L;x++){if(stg[x]<0)continue;const c=[0,0,0,0];for(let j=Math.max(0,x-3);j<=Math.min(L-1,x+3);j++)if(stg[j]>=0)c[stg[j]]++;let m=stg[x],bv=-1;c.forEach((v,ii)=>{if(v>bv){bv=v;m=ii}});f[x]=m}
    const cnt=[0,0,0,0];let nod=0;f.forEach(v=>{if(v<0)nod++;else cnt[v]++});let dist=0,run=0;for(const v of f.concat([1])){if(v===0)run++;else{if(run>=2)dist++;run=0}}
@@ -1190,7 +1207,7 @@ sleepAnalysis=function(k){const key='sl'+k;if(memo.has(key))return memo.get(key)
    const shrv=deepRm.length>=10?median(deepRm):aslRm.length>=10?median(aslRm):null;const tps=tp.slice(a,b+1).filter(v=>v>0);
    const startMs=slBase(k)+a*60000;let lastV=-1;for(let i=N-1;i>=0;i--)if(hr[i]>0){lastV=i;break}
    const lastAbs=slBase(k)+lastV*60000;let ongoing=method!=='you'&&b>=lastV-5&&lastV<N-1&&lastAbs>Date.now()-45*60000;if(ongoing&&A.bs.some(x=>x>0)){const lb=[];for(let i=lastV;i>=0&&lb.length<5;i--)if(hr[i]>0)lb.push(A.bs[i]);if(mean(lb)<.5)ongoing=false}const partial=method!=='you'&&!ongoing&&b>=lastV-5&&lastV<N-1&&lastV<660;
-   res={ongoing,partial,method,a,b,L,startMs,endMs:startMs+L*60000,on:+(18+a/60).toFixed(2),wk:+((18*60+b+1)/60-24).toFixed(2),stg:f,hr:hr.slice(a,b+1),rm:rm.slice(a,b+1),
+   res={ongoing,partial,method,resumed,a,b,L,startMs,endMs:startMs+L*60000,on:+(18+a/60).toFixed(2),wk:+((18*60+b+1)/60-24).toFixed(2),stg:f,hr:hr.slice(a,b+1),rm:rm.slice(a,b+1),
     asl,awk:cnt[0],lt:cnt[1],dp:cnt[2],rem:cnt[3],nod,eff:Math.round(asl/Math.max(1,L-nod)*100),dist,srhr:low!=null?Math.round(low):null,shrv:shrv!=null?Math.round(shrv):null,stmp:tps.length>=10?+median(tps).toFixed(2):null,hasMv}}}
  memo.set(key,res);return res};
 function sleepDiag(k){const A=slArrays(k);let first=-1,last=-1,n=0,gap=0,maxGap=0,gapAt=-1,bsn=0;for(let i=0;i<SLW;i++){if(A.hr[i]>0){if(first<0)first=i;else if(gap>maxGap){maxGap=gap;gapAt=i-gap}last=i;n++;gap=0;if(A.bs[i]>=.5)bsn++}else if(first>=0)gap++}
@@ -1351,6 +1368,144 @@ document.addEventListener('click',e=>{const nm=e.target.closest('[data-nm]');if(
 /* tap a night in the 14-night chart to open it */
 document.addEventListener('click',e=>{const f=e.target.closest('#sleepBars');if(!f)return;const r=f.getBoundingClientRect();const L=30,R=8;const i=Math.floor((e.clientX-r.left-L)/((r.width-L-R)/14));if(i<0||i>13)return;const k=addDays(sel,i-13);if(S.days[k]&&k!==sel){sel=k;render();haptic('light')}});
 Object.assign(window.__p3||{},{});Object.defineProperty(window,'__p4',{get:()=>({S,sleepAnalysis,sleepDiag,openProcessSleep,setSleepEdit,today,addDays,slBase})});
+
+/* ================= PULSE 3.2: app log (zz-app-log.txt in "Share debug log") =================
+   Collects: JavaScript errors, screens that fail to draw, strap/Dexcom/Hevy/Health/PC problems, what the sleep,
+   nap and workout detection decided (with reasons), and "Something looks wrong?" reports from the owner.
+   Never logs passwords, keys or raw health arrays. Native side: Core.swift case "log" appends to raw/zz-app-log.txt. */
+const APPLOG=[];let appLogQ=[];let appLogT=null;
+function logEvent(cat,msg){const d=new Date();const line=`${pad(d.getMonth()+1)}-${pad(d.getDate())} ${d.toTimeString().slice(0,8)} [${cat}] ${String(msg).replace(/\s+/g,' ').trim().slice(0,600)}`;
+ APPLOG.push(line);if(APPLOG.length>500)APPLOG.shift();appLogQ.push(line);
+ if(NATIVE){clearTimeout(appLogT);if(appLogQ.length>=40)appLogFlush();else appLogT=setTimeout(appLogFlush,4000)}}
+function appLogFlush(){if(!appLogQ.length||!NATIVE)return;const lines=appLogQ;appLogQ=[];try{post({type:'log',lines})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)appLogFlush()});
+
+/* ---------- errors ---------- */
+window.addEventListener('error',e=>logEvent('error',`${e.message} at ${(e.filename||'').split('/').pop()}:${e.lineno}:${e.colno}`));
+window.addEventListener('unhandledrejection',e=>logEvent('error','promise: '+(e.reason?.message||e.reason)));
+for(const lvl of ['error','warn']){const orig=console[lvl].bind(console);console[lvl]=(...a)=>{try{logEvent(lvl,a.map(x=>x instanceof Error?x.message+' '+(x.stack||'').split('\n')[1]:typeof x==='object'?JSON.stringify(x).slice(0,200):String(x)).join(' '))}catch(e){}orig(...a)}}
+const _render0=render;render=function(){try{_render0()}catch(e){logEvent('error',`screen "${view}" failed to draw: ${e.message} ${(e.stack||'').split('\n')[1]||''}`);toast('This screen had a problem. It is saved in the debug log.')}};
+
+/* ---------- what native tells the page (only changes, never health values) ---------- */
+let logSeen={};
+const logIfChanged=(key,val,msg)=>{if(logSeen[key]===val)return;logSeen[key]=val;logEvent(key.split('.')[0],msg)};
+if(window.pulseNative){const _r4=window.pulseNative.receive;window.pulseNative.receive=m=>{try{
+  if(m&&m.type==='strapStatus'){const s=m.status||{};logIfChanged('strap.state',s.state+'|'+(s.firstError||''),`state ${s.state}: ${s.message||''}${s.firstError?' | refused: '+s.firstError:''}`)}
+  else if(m&&m.type==='integrations'){const D=m.dexcom||{},H=m.hevy||{};
+   logIfChanged('dexcom.state',(D.connected?'on':'off')+'|'+(D.error||''),`Dexcom ${D.connected?'connected as '+(D.user||'?')+' ('+(D.region||'?')+')':'not connected'}${D.error?' | ERROR: '+D.error:''}`);
+   logIfChanged('hevy.state',(H.connected?'on':'off')+'|'+(H.error||''),`Hevy ${H.connected?'connected':'not connected'}${H.error?' | ERROR: '+H.error:''}`)}
+  else if(m&&m.type==='healthStatus'){const s=m.status||{};logIfChanged('health.state',JSON.stringify([s.available,s.asked,s.error||'',s.total>0]),`Apple Health available ${s.available}, asked ${s.asked}, readings ${s.total||0}${s.error?' | ERROR: '+s.error:''}`)}
+  else if(m&&m.type==='hubResult'){if(!m.ok)logEvent('pc',`PC hub upload failed: code ${m.code} ${m.error||''}`)}
+  else if(m&&m.type==='strapDays'){const ks=Object.keys(m.days||{}).sort();logEvent('data',`strap days received: ${ks.map(k=>{const h=(m.days[k].hr||[]);let n=0,f=-1,l=-1;h.forEach((v,i)=>{if(v>0){n++;if(f<0)f=i;l=i}});return `${k} ${n} min${n?` (${pad(Math.floor(f/60))}:${pad(f%60)}-${pad(Math.floor(l/60))}:${pad(l%60)})`:''}`}).join(', ')}`);setTimeout(()=>logAnalysis(ks),600)}
+ }catch(e){}_r4(m)}}
+
+/* ---------- what the engine decided (logged when it changes) ---------- */
+function logAnalysis(keys){try{const ks=[...new Set([...(keys||[]),today(),addDays(today(),-1)])].filter(k=>S.intraday[k]).sort().slice(-4);
+ for(const k of ks){const s=sleepAnalysis(k);const tm=ms=>new Date(ms).toTimeString().slice(0,5);
+  const sig=s?`${s.method} ${tm(s.startMs)}-${tm(s.endMs)} asleep ${s.asl} min${s.resumed?', went back to sleep '+s.resumed+'x':''}${s.partial?', PARTIAL (data stops early)':''}${s.ongoing?', still asleep':''}`:'no sleep found';
+  logIfChanged('sleep.'+k,sig,`${k} night: ${sig}`);
+  const w=(window.__p5&&__p5.why)?__p5.why(k):[];logIfChanged('detect.'+k,w.join('|'),`${k} detection: ${w.length?w.join(' ; '):'nothing to check'}`)}}catch(e){logEvent('error','logAnalysis: '+e.message)}}
+
+/* ---------- "Something looks wrong?" ---------- */
+function reportSheet(){const k=sel;const box=document.createElement('div');box.id='repSheet';
+ box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:flex;align-items:flex-end';
+ box.innerHTML=`<div class="card" style="width:100%;margin:0;border-radius:18px 18px 0 0;padding-bottom:calc(18px + var(--safe-b))">
+  <div class="ch"><h3>Something looks wrong?</h3><button class="ib" data-rep="x" aria-label="Close">✕</button></div>
+  <p class="small mut" style="margin:0 0 8px">Screen: <b>${esc(SUBS[view]||view)}</b> · day <b>${esc(k)}</b>. Say what is wrong and what really happened (for example "I slept 23:30 to 07:10" or "no workout at 15:00, I was at work").</p>
+  <textarea id="repTxt" rows="4" style="width:100%" placeholder="What is wrong?"></textarea>
+  <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-rep="save" style="flex:1">Save to debug log</button><button class="btn ghost" data-rep="share" style="flex:1">Save &amp; share log</button></div></div>`;
+ document.body.appendChild(box);setTimeout(()=>$('#repTxt')?.focus(),50)}
+function reportSave(){const k=sel;const txt=($('#repTxt')?.value||'').trim();const tm=ms=>new Date(ms).toTimeString().slice(0,5);
+ const s=sleepAnalysis(k);const w=S.workouts.filter(x=>x.d===k).map(x=>`${tm(x.t)} ${x.a} ${x.min}m ${x.src}${x.avg?' avg '+x.avg:''}`);
+ logEvent('REPORT',`screen ${view}, day ${k}: "${txt||'(no text)'}"`);
+ logEvent('REPORT',`  sleep: ${s?`${s.method} ${tm(s.startMs)}-${tm(s.endMs)} asleep ${s.asl} (deep ${s.dp}, rem ${s.rem}, awake ${s.awk})`:'none'} | naps: ${napsOf(k).map(n=>tm(n.t)+' '+n.min+'m').join(', ')||'none'} | workouts: ${w.join(', ')||'none'}`);
+ const d=S.days[k]||{};logEvent('REPORT',`  scores: recovery ${d.rec??'-'}, strain ${d.str??'-'}, rhr ${d.rhr??'-'}, hrv ${d.hrv??'-'} | strap ${strapStatus?.state||'-'} | age ${S.cfg.age??'-'} max ${S.cfg.max??'-'}`);
+ if(window.__p5)for(const l of __p5.why(k))logEvent('REPORT','  why: '+l);appLogFlush()}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rep]');if(!r)return;const t=r.dataset.rep;
+ if(t==='open'){reportSheet();return}
+ if(t==='x'){$('#repSheet')?.remove();return}
+ reportSave();$('#repSheet')?.remove();
+ if(t==='share'&&NATIVE){setTimeout(()=>post({type:'shareRaw'}),400);toast('Saved. Choose where to send the debug log.')}else toast('Saved to the debug log. Thank you!')});
+const _render1=render;render=function(){_render1();try{if(!TABS.includes(view))return;const v=$('#v-'+view);if(!v||v.querySelector('.repRow'))return;
+ v.insertAdjacentHTML('beforeend','<div class="repRow" style="text-align:center;margin:18px 0 6px"><button class="btn ghost" data-rep="open" style="font-size:14px;padding:8px 14px">Something looks wrong?</button></div>')}catch(e){}};
+logEvent('app',`page started, version ${document.querySelector('meta[name="pulse-version"]')?.content||'?'}, ${NATIVE?'iPhone app':'browser'}, ${navigator.userAgent.match(/OS [\d_]+/)?.[0]||''}`);
+
+/* ================= PULSE 3.2: nap and auto-workout detection v2 =================
+   Tuned on the owner's real data (backup 2026-12-14). What was wrong:
+   - naps were searched 10:00-20:00 with no look at the night, so the end of a late night (sleep until 11:20) and
+     "woke up, lay in bed, fell asleep again" showed as naps;
+   - auto workouts started at 22 % of heart-rate reserve (about 84 bpm) with a little movement, so desk time and
+     walking around at work became "Strength training" (avg 81-98 bpm). His real WHOOP workouts average 108-172 bpm.
+   Every decision is written to the app log (logEvent, 59_log.js) so wrong cases can be found in the debug log. */
+const NAP_AFTER_WAKE=60; // min after the night ends before a nap can start
+const isNo=(list,t,tol)=>(list||[]).some(x=>Math.abs(x-t)<=tol*60000);
+let detectWhy={};      // day -> [lines], shown by __p5.why(k) and copied to the app log
+const why=(k,s)=>{(detectWhy[k]=detectWhy[k]||[]).push(s)};
+const hmM=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+
+napsOf=function(k){const key='nap2'+k;if(memo.has(key))return memo.get(key);const out=[];const iz=S.intraday[k];
+ if(iz?.hr){const t0=fromKey(k).getTime(),hr=iz.hr,mv=iz.mv||[],bs=iz.bs||[];
+  const sl=sleepAnalysis(k),nx=sleepAnalysis(addDays(k,1));
+  const wake=sl?Math.round((sl.endMs-t0)/60000):0,bed=nx?Math.round((nx.startMs-t0)/60000):1440;
+  const from=Math.max(wake+NAP_AFTER_WAKE,9*60),to=Math.min(bed-60,21*60);
+  const idx=[];for(let i=from;i<to;i++)if(hr[i]>0)idx.push(i);
+  if(to-from>=30&&idx.length>=120){
+   const med=median(idx.map(i=>hr[i]));const mvv=idx.map(i=>mv[i]||0).filter(x=>x>0);const mlow=mvv.length>60?pct(mvv,.25)*1.4:Infinity;
+   const hasBs=idx.some(i=>bs[i]>0);
+   // with the strap's own sleep flag: trust it. Without it: much stricter heart rate and stillness.
+   const cand=i=>hr[i]>0&&(mv[i]||0)<=mlow*(hasBs?3:1)&&(hasBs?bs[i]>=.5&&hr[i]<=med:hr[i]<=med-10);
+   const bl=[];let s=-1,gap=0,last=-1;for(let i=from;i<to;i++){if(cand(i)){if(s<0)s=i;last=i;gap=0}else if(s>=0){if(++gap>5){bl.push([s,last]);s=-1;gap=0}}}if(s>=0)bl.push([s,last]);
+   const minLen=hasBs?20:30;
+   for(const [a,b] of bl){const L=b-a+1;if(L<10)continue;let n=0;for(let i=a;i<=b;i++)if(cand(i))n++;
+    const t=dayMs(k,a);let ok=true,r='';
+    if(L<minLen){ok=false;r=`too short (${L} < ${minLen} min)`}else if(L>180){ok=false;r='too long for a nap'}else if(n/L<.8){ok=false;r=`only ${Math.round(n/L*100)}% asleep`}
+    else if(isNo(S.cfg.noNap,t,20)){ok=false;r='you said not a nap'}
+    why(k,`nap ${hmM(a)}-${hmM(b+1)} ${L} min: ${ok?'YES':'no, '+r} (strap flag ${hasBs?'on':'off'}, HR ${Math.round(mean(hr.slice(a,b+1).filter(h=>h>0)))} vs day ${Math.round(med)})`);
+    if(ok)out.push({t,min:L})}}
+  else why(k,`naps: not checked (window ${hmM(from)}-${hmM(Math.max(from,to))}, ${idx.length} min of data)`)}
+ memo.set(key,out);return out};
+
+autoWorkouts=function(k){const iz=S.intraday[k];if(!iz?.hr)return [];const hr=iz.hr,rhr=restHR(k),max=maxHR(),R=max-rhr;
+ const thr=rhr+.45*R,midT=rhr+.32*R,actMin=rhr+.40*R,walkMin=rhr+.28*R;
+ const sl=sleepAnalysis(k),nx=sleepAnalysis(addDays(k,1));const t0=fromKey(k).getTime();
+ const wake=sl?Math.round((sl.endMs-t0)/60000):0,bed=nx?Math.round((nx.startMs-t0)/60000):1440;
+ const avg3=a=>a?a.map((_,i)=>{const w=a.slice(Math.max(0,i-1),i+2).filter(x=>x>0);return w.length?mean(w):0}):null;
+ const r3=avg3(hr),dm=iz.dm&&iz.dm.some(x=>x>0)?iz.dm:null,mvA=dm||iz.mv||[],m3=avg3(mvA)||[],st=iz.st||[],ac=iz.ac||[];
+ const awake=mvA.filter((v,i)=>v>0&&i>=wake&&i<bed),mvOn=awake.length>240,mvT=mvOn?Math.max(pct(awake,.85),median(awake)*2.5):Infinity;
+ const moving=i=>(st[i]||0)>=60||(ac[i]||0)>=.6||(mvOn&&m3[i]>=mvT);
+ const out=[];let s=-1,gap=0,last=-1;
+ for(let i=0;i<=1440;i++){const ok=i<1440&&i>=wake&&i<bed&&hr[i]>0&&(r3[i]>=thr||(r3[i]>=midT&&moving(i)));
+  if(ok){if(s<0)s=i;last=i;gap=0;continue}if(s<0)continue;if(++gap<=4&&i<1440)continue;
+  const L=last-s+1;const a0=s;s=-1;gap=0;if(L<10)continue;
+  const seg=hr.slice(a0,last+1).filter(h=>h>0);const steps=st.slice(a0,last+1).reduce((x,y)=>x+y,0);const cad=steps/L;
+  const acm=mean(ac.slice(a0,last+1).filter(x=>x>=0))||0;const avg=Math.round(mean(seg));const hiHR=seg.filter(h=>h>=thr).length/seg.length;
+  let a=null,r='';
+  if(acm>=1.3||cad>=140){if(avg>=midT)a='Running';else r=`running pace but heart rate low (${avg} < ${Math.round(midT)})`}
+  else if(cad>=90&&L>=20&&steps>=1800&&avg>=walkMin)a='Walking';
+  else if(avg>=actMin&&hiHR>=.4&&L>=15)a=cad<25&&mvOn?'Strength training':'Activity';
+  else r=`avg ${avg} bpm (needs ${Math.round(actMin)}), ${Math.round(hiHR*100)}% of minutes above ${Math.round(thr)}, ${Math.round(cad)} steps/min, ${L} min`;
+  const t=dayMs(k,a0);
+  if(a&&isNo(S.cfg.noWo,t,15)){r='you said not a workout';a=null}
+  why(k,`workout ${hmM(a0)}-${hmM(last+1)}: ${a?'YES '+a:'no, '+r}`);
+  if(!a)continue;
+  const z=zonesOf(seg,rhr,max);const tot=z.reduce((x,y)=>x+y,0)||1;
+  out.push({t,end:dayMs(k,last+1),d:k,a,min:L,avg,max:Math.max(...seg),str:strainFrom(trimpOf(seg,rhr,max)),z:z.map(x=>Math.round(x/tot*100)),zm:z,steps:steps?Math.round(steps):undefined,src:'auto'})}
+ return out};
+
+/* ---------- "Not a workout" / "Not a nap" on the Activities card ---------- */
+activitiesCard=function(k){const items=[];const sl=sleepAnalysis(k);if(sl)items.push({ic:'☾',c:'var(--s)',n:'Sleep',a:sl.startMs,b:sl.endMs,v:hmShort(sl.asl),go:'sleep'});
+ for(const n of napsOf(k))items.push({ic:'z',c:'var(--s)',n:'Nap · auto',a:n.t,b:n.t+n.min*60000,v:n.min+' m',go:'sleep',no:`data-nonap="${n.t}"`});
+ for(const w of S.workouts.filter(w=>w.d===k))items.push({ic:w.src==='hevy'?'🏋':'⚡',c:'var(--b)',n:w.a+(w.src==='auto'?' · auto':w.src==='hevy'?' · Hevy':''),a:w.t,b:woEnd(w),v:fin(w.str)?w.str.toFixed(1):hmShort(w.min),go:'strain',no:w.src==='auto'?`data-nowo="${w.t}"`:''});
+ items.sort((x,y)=>x.a-y.a);if(!items.length)return '';
+ return `<div class="card"><div class="ch"><h3>Activities</h3><span class="small mut">${items.length}</span></div>${items.map(i=>`<div class="row" style="gap:6px;align-items:center"><button class="actrow" data-go="${i.go}" style="flex:1"><span class="aic" style="background:${i.c}">${i.ic}</span><span class="an">${esc(i.n)}</span><span class="av">${esc(i.v)}</span><span class="at small mut">${timeOf(i.a)}<br>${timeOf(i.b)}</span></button>${i.no?`<button class="ib" ${i.no} aria-label="Not this" title="Not right? Remove it" style="color:var(--mut);font-size:18px">✕</button>`:''}</div>`).join('')}
+ ${items.some(i=>i.no)?'<p class="small dim" style="margin:6px 0 0">✕ = not a workout / not a nap. PULSE remembers it.</p>':''}</div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nowo],[data-nonap]');if(!b)return;e.stopPropagation();e.preventDefault();
+ const t=+(b.dataset.nowo||b.dataset.nonap),wo=!!b.dataset.nowo,k=dkey(new Date(t));
+ const f=wo?'noWo':'noNap';S.cfg[f]=(S.cfg[f]||[]).concat([t]).slice(-300);
+ if(typeof logEvent==='function')logEvent('user',`${wo?'not a workout':'not a nap'} at ${new Date(t).toString().slice(0,21)}`);
+ bump();analyzeAll([k,addDays(k,1)].filter(x=>S.intraday[x]||S.days[x]));save();render();toast(wo?'Removed. PULSE will not count it as a workout.':'Removed. PULSE will not count it as a nap.')},true);
+
+Object.defineProperty(window,'__p5',{get:()=>({napsOf,autoWorkouts,attachWorkouts,why:k=>{detectWhy[k]=[];memo.delete('nap2'+k);napsOf(k);autoWorkouts(k);return detectWhy[k]}})});
 
 /* ================= PULSE 3.2: over-the-air page updates (Data tab row) =================
    Native: PULSE/Sources/WebUpdater.swift. Bridge: webStatus, webCheck, webUseBundled{on}, webReload -> native;
