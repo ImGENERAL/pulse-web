@@ -1,0 +1,42 @@
+{
+ "name": "PULSE",
+ "identifier": "com.pulse.source",
+ "subtitle": "Your WHOOP strap, your app.",
+ "iconURL": "https://imgeneral.github.io/pulse-web/icon.png",
+ "website": "https://imgeneral.github.io/pulse-web/",
+ "tintColor": "#16C784",
+ "apps": [
+  {
+   "name": "PULSE",
+   "bundleIdentifier": "com.pulse.app",
+   "developerName": "ImGENERAL",
+   "subtitle": "Recovery, sleep, strain and glucose.",
+   "localizedDescription": "PULSE reads your WHOOP strap, Dexcom glucose and Hevy workouts. Unofficial, personal app.",
+   "iconURL": "https://imgeneral.github.io/pulse-web/icon.png",
+   "tintColor": "#16C784",
+   "category": "lifestyle",
+   "versions": [
+    {
+     "version": "1.0",
+     "buildVersion": "24",
+     "date": "2026-12-14T18:00:49.364Z",
+     "localizedDescription": "Build 24.",
+     "downloadURL": "https://raw.githubusercontent.com/ImGENERAL/pulse-web/ipa/PULSE-24.ipa",
+     "size": 593776,
+     "minOSVersion": "16.0"
+    }
+   ],
+   "appPermissions": {
+    "entitlements": [
+     "com.apple.security.application-groups"
+    ],
+    "privacy": {
+     "NSBluetoothAlwaysUsageDescription": "Connects to your WHOOP strap.",
+     "NSHealthShareUsageDescription": "Reads glucose from Apple Health.",
+     "NSLocalNetworkUsageDescription": "Sends your data to PULSE Hub on your PC."
+    }
+   }
+  }
+ ],
+ "news": []
+}
