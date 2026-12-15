@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07090d">
-<meta name="pulse-version" content="202612150014">
+<meta name="pulse-version" content="202612150021">
 <title>PULSE</title>
 <meta name="claude:search" content="PULSE is a personal health app for a WHOOP strap and a Dexcom glucose sensor. It shows recovery, sleep stages, strain, heart rate and glucose as rings and charts, lets you log caffeine, meals and habits with their time, and finds which habits change your sleep and recovery. Dark, phone-style app with a bottom tab bar, like a wearable companion app.">
 <style>
@@ -199,6 +199,23 @@ button,.chip,.tile,.opt,.actrow,.list-btn,.gi,label.btn,summary,.card[data-go]{t
 .uxlist{list-style:none;margin:8px 0 0;padding:0}.uxlist li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:.5px solid var(--line);font-size:13.5px}.uxlist b{color:var(--mut);font-weight:600}
 @media (prefers-reduced-motion:reduce){.prs{transform:none!important}}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+/* live workout screen (59_workout.js) */
+.wo-hero{text-align:center}.wo-hero .row{text-align:left}
+.wo-time{font:800 78px/1 var(--fontr);letter-spacing:-3px;font-variant-numeric:tabular-nums;margin:14px 0 4px}
+.wo-big{font:800 64px/1 var(--fontr);letter-spacing:-2px;font-variant-numeric:tabular-nums;transition:color .4s}
+.wo-mid{font:800 34px/1.1 var(--fontr);font-variant-numeric:tabular-nums}
+.wo-zbar{display:flex;gap:4px;margin-top:12px}.wo-zbar i{flex:1;height:8px;border-radius:4px;background:var(--card2);transition:background .3s,transform .3s}.wo-zbar i.on{transform:scaleY(1.7)}
+.wo-zrow{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin-top:12px}.wo-zrow i{display:block;height:100%}
+.wo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.wo-grid.sm{margin:0}
+.wo-cell{background:var(--card);border-radius:18px;padding:14px;min-width:0}.wo-grid.sm .wo-cell{background:var(--card2);padding:12px}
+.wo-cell span{display:block;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.wo-cell b{display:block;font:800 40px/1.05 var(--fontr);letter-spacing:-1.5px;font-variant-numeric:tabular-nums;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wo-grid.sm .wo-cell b{font-size:26px;letter-spacing:-.5px}
+.wo-cell small{color:var(--mut);font-size:12px}
+.wo-ctl{display:flex;gap:10px;margin:4px 0 12px}.wo-ctl .btn{flex:1;min-height:60px;font-size:18px;border-radius:18px}
+.wo-split{display:grid;grid-template-columns:44px 1fr 64px;align-items:center;gap:10px;padding:6px 0;font-variant-numeric:tabular-nums}.wo-sbar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}.wo-sbar i{display:block;height:100%;border-radius:4px}
+.wo-dot{font-style:normal;animation:woPulse 1.4s ease-in-out infinite}.wo-here{animation:woPulse 1.6s ease-in-out infinite}
+@keyframes woPulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.wo-dot,.wo-here{animation:none}}
 </style>
 <div class="app" id="app">
   <header class="hdr">
@@ -222,6 +239,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;b
     <section class="view" id="v-plan"></section>
     <section class="view" id="v-stress"></section>
     <section class="view" id="v-data"></section>
+    <section class="view" id="v-workout"></section>
   </main>
 </div>
 <button class="fab" id="fab" aria-label="Log something"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -824,7 +842,7 @@ function render(){const tab=TABS.includes(view);$$('.view').forEach(s=>s.classLi
  $('#title').firstChild.textContent=tab?titles[view]:SUBS[view];
  $('#subtitle').textContent=tab&&view!=='insights'?(view==='home'?fromKey(sel).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):view==='sleep'?'Night before '+dayLabel(sel).toLowerCase():dayLabel(sel)):'';
  $('#nextDay').disabled=sel>=today();$('#demoBar').hidden=!S.demo||!tab;
- ({home:renderHome,sleep:renderSleep,strain:renderStrain,glucose:renderGlucose,insights:renderInsights,more:renderMore,trends:renderTrends,live:renderLive,coach:renderCoach,data:renderData,plan:renderPlan,stress:renderStress})[view]()}
+ ({home:renderHome,sleep:renderSleep,strain:renderStrain,glucose:renderGlucose,insights:renderInsights,more:renderMore,trends:renderTrends,live:renderLive,coach:renderCoach,data:renderData,plan:renderPlan,stress:renderStress,workout:renderWorkout})[view]()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){haptic('light');go(b.dataset.v)}};
 $('#moreBtn').onclick=()=>go('more');$('#back').onclick=()=>go(['trends','live','coach','data','plan'].includes(view)?'more':'home');
 $('#prevDay').onclick=()=>{sel=addDays(sel,-1);render()};$('#nextDay').onclick=()=>{if(sel<today()){sel=addDays(sel,1);render()}};
@@ -1858,6 +1876,233 @@ const _renderUI=render;render=function(){_renderUI();try{
 /* ---------- small fixes found by tapping through like a new user ---------- */
 const _healthMonitorU=healthMonitor;healthMonitor=k=>{const h=_healthMonitorU(k);return h.startsWith('<div class="card">')?'<button class="card" data-go="trends" style="width:100%;border:0;text-align:left;color:inherit;display:block">'+h.slice(18,-6)+'</button>':h};
 Object.defineProperty(window,'__ui',{get:()=>({G,NAV,curKey,setSec,go,navBack,changeDay,motionOK})});
+/* ================= PULSE 3.4: live workout screen (like WHOOP) =================
+   Start an activity (Today / Strain chips, or Log → Workout → "Start now") → "Use GPS to track distance and pace?"
+   (answer remembered per activity type in S.cfg.gpsPref) → live screen (view 'workout', pushed on the page stack):
+   moving time, live heart rate with zone colour (strap 'live' messages), strain so far, and with GPS: distance, pace now,
+   average pace, splits per km and an SVG route map (works offline, no map tiles).
+   Native bridge: web → native gpsStart {resume}, gpsStop, gpsResend {since}; native → web gps {points:[{lat,lon,acc,spd,alt,t}]},
+   gpsState {state:on|asking|denied|off, points, error}. The running activity lives in S.cfg.act (saved), so a reload or
+   app restart continues it. Points are de-duplicated by time; after the app comes back from the background the page asks
+   native for the points it missed (the web view can be paused in the background, native keeps all points). */
+SUBS.workout='Workout';
+const WZC=['#60a5fa','#22c55e','#eab308','#f97316','#ef4444'];
+const WO={gps:'off',gpsErr:'',gpsAskT:0,bpm:null,bpmT:0,hrT:0,brk:true,lp:null,recent:[],confirm:false,summary:null,booted:false,dirty:false,lastSave:0,mapN:-1,mapT:0,splitN:-1,acc:null,liveByUs:false,watch:null};
+const woAct=()=>S.cfg.act||null;
+const isCycle=a=>/cycl|bike|ride/i.test(a||'');
+function hav(a,b){const R=6371000,r=Math.PI/180,dLat=(b.lat-a.lat)*r,dLon=(b.lon-a.lon)*r;const x=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))}
+function pausedMs(A,T){let p=0;for(const [a,b] of A.pz||[])if(a<T)p+=Math.min(b,T)-a;if(A.pa&&A.pa<T)p+=T-A.pa;return p}
+const movSec=(A,T)=>Math.max(0,(T-A.t-pausedMs(A,T))/1000);
+const clock=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${pad(m)}:${pad(x)}`};
+const paceTxt=s=>fin(s)&&s>0&&s<3600?`${Math.floor(s/60)}:${pad(Math.round(s%60)%60)}`:'--';
+const kmTxt=m=>fin(m)?(m/1000).toFixed(2):'0.00';
+function zoneOf(bpm){if(!fin(bpm))return {i:-1,r:null};const rhr=restHR(today()),max=maxHR();const r=(bpm-rhr)/((max-rhr)||1);const i=r>=.9?4:r>=.8?3:r>=.7?2:r>=.6?1:r>=.5?0:-1;return {i,r,pct:Math.round(bpm/max*100)}}
+const zoneCol=i=>i>=0?WZC[i]:'var(--mut)';
+
+/* ---------- ask "Use GPS?" ---------- */
+function askGps(name){const pref=S.cfg.gpsPref||{};if(typeof pref[name]==='boolean'){startAct(name,pref[name]);return}
+ if($('#gpsAsk'))return;const box=document.createElement('div');box.id='gpsAsk';box.className='psheet';
+ box.innerHTML=`<div class="pscard"><div class="ch"><h3>${esc(name)}</h3><button class="ib" data-gps="cancel" aria-label="Close">✕</button></div>
+  <p style="margin:0 0 6px;font-size:19px;font-weight:700">Use GPS to track distance and pace?</p>
+  <p class="small mut" style="margin:0 0 12px">With GPS you see kilometres, your pace, splits per km and a map of your route. It uses more battery. Your location stays on this phone.</p>
+  <label class="row" style="gap:10px;margin:0 0 14px"><input type="checkbox" id="gpsRem" checked style="width:22px;height:22px"><span>Remember for ${esc(name)}</span></label>
+  <button class="btn wide" data-gps="yes">Yes, use GPS</button>
+  <button class="btn ghost wide" data-gps="no" style="margin-top:8px">No, time and heart rate only</button></div>`;
+ box.dataset.name=name;document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add('on'));haptic('light');
+ box.addEventListener('click',e=>{if(e.target===box){closeGpsAsk();return}const b=e.target.closest('[data-gps]');if(!b)return;const a=b.dataset.gps;if(a==='cancel'){closeGpsAsk();return}
+  const yes=a==='yes';if($('#gpsRem')?.checked){S.cfg.gpsPref=Object.assign({},S.cfg.gpsPref,{[name]:yes})}closeGpsAsk();startAct(name,yes)})}
+function closeGpsAsk(){const o=$('#gpsAsk');if(!o)return;o.classList.remove('on');o.id='gpsAskClosing';setTimeout(()=>o.remove(),380)}
+const _overlayOpenW=overlayOpen;overlayOpen=function(){return _overlayOpenW()||!!$('#gpsAsk')};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#gpsAsk'))closeGpsAsk()});
+
+/* ---------- start, pause, end ---------- */
+function startAct(name,gps){if(woAct()){go('workout');return}const t=Date.now();
+ S.cfg.act={t,a:name,gps:!!gps,pz:[],pa:null,rt:[],hr:[],tr:0,m:0,sp:[],lt:t-1000};
+ Object.assign(WO,{brk:true,lp:null,recent:[],confirm:false,summary:null,bpm:null,bpmT:0,hrT:0,mapN:-1,splitN:-1,acc:null,gpsErr:''});
+ if(gps)gpsOn(false);liveOn();save();WO.lastSave=Date.now();haptic('success');
+ if(typeof logEvent==='function')logEvent('workout',`started ${name}${gps?' with GPS':''}`);
+ go('workout')}
+function liveOn(){if(!NATIVE||live.on)return;live.on=true;WO.liveByUs=true;post({type:'live',on:true})}
+function liveOff(){if(!NATIVE||!WO.liveByUs)return;WO.liveByUs=false;if(view==='live')return;live.on=false;post({type:'live',on:false})}
+function gpsOn(resume){WO.gps='starting';WO.gpsErr='';WO.gpsAskT=Date.now();
+ if(NATIVE){post({type:'gpsStart',resume:!!resume});setTimeout(()=>{if(WO.gps==='starting'&&woAct()?.gps){WO.gps='old';woTick(true)}},5000)}
+ else if(navigator.geolocation){try{WO.watch=navigator.geolocation.watchPosition(p=>{if(WO.gps!=='on'){WO.gps='on';woTick(true)}woGps([{lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,spd:p.coords.speed??-1,t:p.timestamp}])},
+  e=>{WO.gps=e.code===1?'denied':'error';WO.gpsErr=e.message||'';woTick(true)},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}catch(e){WO.gps='error'}}
+ else WO.gps='none'}
+function gpsOff(){if(NATIVE)post({type:'gpsStop'});else if(WO.watch!=null){try{navigator.geolocation.clearWatch(WO.watch)}catch(e){}WO.watch=null}WO.gps='off'}
+function woPause(){const A=woAct();if(!A)return;const now=Date.now();if(A.pa){A.pz.push([A.pa,now]);A.pa=null;WO.brk=true;WO.recent=[];toast('Resumed');haptic('medium')}else{A.pa=now;toast('Paused');haptic('medium')}woSave(true);renderWorkout()}
+function finishAct(){const A=woAct();if(!A)return null;const end=Date.now();if(A.pa){A.pz.push([A.pa,end]);A.pa=null}
+ const mov=movSec(A,end);const w={id:'m'+A.t,t:A.t,end,d:dkey(new Date(A.t)),a:A.a,min:Math.max(1,Math.round((end-A.t)/60000)),src:'manual',live:1,mov:Math.round(mov)};
+ const hrs=(A.hr||[]).map(x=>x[1]).filter(h=>h>0);
+ if(hrs.length>=3){const rhr=restHR(w.d),max=maxHR();w.avg=Math.round(mean(hrs));w.max=Math.max(...hrs);w.str=woStrain(A,w.d);const z=zonesOf(hrs,rhr,max);const tot=z.reduce((a,b)=>a+b,0)||1;w.z=z.map(x=>Math.round(x/tot*100));w.zm=z.map(x=>Math.round(x*5/60))}
+ if(A.gps&&(A.m||0)>=30){w.km=+(A.m/1000).toFixed(2);w.pace=A.m>=200?Math.round(mov/(A.m/1000)):null;let p=0;w.splits=(A.sp||[]).map(s=>{const d=Math.round(s-p);p=s;return d});
+  const rest=A.m-1000*(A.sp||[]).length;if(rest>=100)w.last={m:Math.round(rest),s:Math.round(mov-p)};w.route=simplifyRoute(A.rt||[])}
+ else if(A.gps)w.gps=0;
+ const i=S.workouts.findIndex(x=>x.id===w.id);if(i>=0)S.workouts.splice(i,1);
+ S.workouts.push(w);enrichWorkout(w);S.workouts.sort((a,b)=>b.t-a.t);
+ delete S.cfg.act;if(A.gps)gpsOff();liveOff();WO.summary=w.id;WO.confirm=false;save();haptic('success');
+ if(typeof logEvent==='function')logEvent('workout',`saved ${w.a} ${clock(mov)} moving${w.km?' '+w.km+' km pace '+paceTxt(w.pace):''}${w.avg?' avg '+w.avg+' bpm':''}`);
+ return w}
+function discardAct(){const A=woAct();if(!A)return;if(A.gps)gpsOff();liveOff();delete S.cfg.act;WO.confirm=false;WO.summary=null;save();toast('Workout discarded');if(typeof logEvent==='function')logEvent('workout','discarded '+A.a)}
+function woSave(now){const A=woAct();if(!A)return;if(now||(WO.dirty&&Date.now()-WO.lastSave>60000)){WO.dirty=false;WO.lastSave=Date.now();save()}}
+/* strain so far: live beats as they come (A.tr), or the 5-second samples if that is more (after a restart) */
+const woW=r=>typeof strainW==='function'?strainW(r):(r>=.25?r*.64*Math.exp(1.92*r):0);
+function woStrain(A,k){const rhr=restHR(k||today()),max=maxHR();const tr2=(A.hr||[]).reduce((t,x)=>t+(x[1]>0?woW(clamp((x[1]-rhr)/((max-rhr)||1),0,1))*5/60:0),0);return strainFrom(Math.max(A.tr||0,tr2))}
+/* a live workout keeps the heart rate it measured live; strap minutes only fill what is missing */
+const _enrichWorkoutW=enrichWorkout;enrichWorkout=function(w){if(!w||!w.live||!fin(w.avg))return _enrichWorkoutW(w);const keep={avg:w.avg,max:w.max,str:w.str,z:w.z,zm:w.zm};const r=_enrichWorkoutW(w);Object.assign(w,keep);return r};
+/* old Home/Strain "Stop activity" button now opens the end question on the live screen */
+stopAct=function(){if(!woAct())return;WO.confirm=true;if(view==='workout')renderWorkout();else go('workout')};
+
+/* ---------- incoming data ---------- */
+function woGps(points){const A=woAct();if(!A||!A.gps)return;let added=0;
+ for(const p of points||[]){if(!p||!fin(p.lat)||!fin(p.lon)||!fin(p.t))continue;if(p.t<=(A.lt||0))continue;A.lt=p.t;if(p.t<A.t-5000)continue;
+  WO.acc=fin(p.acc)?p.acc:null;if(WO.gps!=='on'&&NATIVE){WO.gps='on'}
+  if(A.pa&&p.t>=A.pa){WO.brk=true;WO.lp=null;continue}
+  if(fin(p.acc)&&p.acc>35)continue;
+  const lp=WO.lp||(()=>{const r=A.rt[A.rt.length-1];return r&&!WO.brk?{lat:r[0],lon:r[1],t:A.t+r[2]*1000}:null})();
+  const q={lat:p.lat,lon:p.lon,t:p.t};
+  if(!lp||WO.brk){A.rt.push([+p.lat.toFixed(6),+p.lon.toFixed(6),Math.round((p.t-A.t)/1000),1]);WO.lp=q;WO.brk=false;WO.recent=[[p.t,A.m]];added++;continue}
+  const d=hav(lp,q),dt=(p.t-lp.t)/1000;if(dt<=0)continue;
+  if(d/dt>(isCycle(A.a)?25:11))continue;                     /* GPS jump */
+  if(d<Math.max(3,Math.min(p.acc||5,20)*.6))continue;          /* standing still: ignore drift */
+  const before=A.m||0;A.m=before+d;A.rt.push([+p.lat.toFixed(6),+p.lon.toFixed(6),Math.round((p.t-A.t)/1000)]);WO.lp=q;added++;
+  WO.recent.push([p.t,A.m]);WO.recent=WO.recent.filter(r=>r[0]>=p.t-30000);
+  while(A.m>=((A.sp||[]).length+1)*1000){const k=A.sp.length+1;const f=(k*1000-before)/d;const tc=lp.t+f*(p.t-lp.t);A.sp.push(Math.round(movSec(A,tc)));
+   const prev=k>1?A.sp[k-2]:0;toast(`Km ${k} · ${paceTxt(A.sp[k-1]-prev)} /km`);haptic('success')}}
+ if(added){WO.dirty=true;woSave(false)}woTick()}
+function woHr(bpm){const A=woAct();if(!A||!fin(bpm)||bpm<=0)return;const now=Date.now();WO.bpm=bpm;WO.bpmT=now;
+ if(!A.pa){const dt=WO.hrT?Math.min(5,(now-WO.hrT)/1000):1;const rhr=restHR(today()),max=maxHR();const r=clamp((bpm-rhr)/((max-rhr)||1),0,1);const wt=woW(r);if(wt>0)A.tr=(A.tr||0)+wt*dt/60;
+  const s=Math.round((now-A.t)/1000);const last=A.hr[A.hr.length-1];if(!last||s-last[0]>=5){A.hr.push([s,bpm]);WO.dirty=true}}
+ WO.hrT=now;woTick()}
+function curPace(){const A=woAct();if(!A)return null;const r=WO.recent;if(r.length<2)return null;const a=r[0],b=r[r.length-1];if(Date.now()-b[0]>15000)return null;const dm=b[1]-a[1],dt=(b[0]-a[0])/1000;if(dm<8||dt<4)return null;const v=dm/dt;if(v<.4)return null;return isCycle(A.a)?v*3.6:1000/v}
+function avgPace(A,T){if(!A||(A.m||0)<50)return null;const s=movSec(A,T);return isCycle(A.a)?A.m/s*3.6:s/(A.m/1000)}
+const speedTxt=v=>fin(v)?v.toFixed(1):'--';
+
+/* ---------- route map (SVG, offline) ---------- */
+function simplifyRoute(rt){const out=[];let last=null;for(const r of rt){if(!last||r[3]||hav({lat:last[0],lon:last[1]},{lat:r[0],lon:r[1]})>=5){out.push(r[3]?[+r[0].toFixed(5),+r[1].toFixed(5),1]:[+r[0].toFixed(5),+r[1].toFixed(5)]);last=r}}
+ const lastR=rt[rt.length-1];if(lastR&&last!==lastR)out.push([+lastR[0].toFixed(5),+lastR[1].toFixed(5)]);
+ if(out.length>600){const n=Math.ceil(out.length/600);return out.filter((r,i)=>i%n===0||r[2]||i===out.length-1)}return out}
+function routeSvg(W,H,rt,o){o=o||{};const pts=(rt||[]).filter(r=>fin(r[0])&&fin(r[1]));
+ if(pts.length<2)return `<rect width="${W}" height="${H}" rx="14" fill="#0f1520"/><text x="${W/2}" y="${H/2}" text-anchor="middle" style="font:600 14px var(--font);fill:var(--mut)">${esc(o.empty||'Waiting for GPS…')}</text>`;
+ const lat0=mean(pts.map(p=>p[0])),kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;const X=p=>p[1]*kx,Y=p=>-p[0]*ky;
+ let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const p of pts){const x=X(p),y=Y(p);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const pd=22;const s=Math.min((W-2*pd)/Math.max(x1-x0,120),(H-2*pd)/Math.max(y1-y0,120));
+ const cx=(x0+x1)/2,cy=(y0+y1)/2;const px=p=>W/2+(X(p)-cx)*s,py=p=>H/2+(Y(p)-cy)*s;
+ const meters=[50,100,200,500,1000,2000,5000,10000].find(m=>m*s>=W/5)||10000;const gstep=meters*s;let g='';
+ for(let gx=(W/2)%gstep;gx<W;gx+=gstep)g+=`<line x1="${gx.toFixed(1)}" y1="0" x2="${gx.toFixed(1)}" y2="${H}" stroke="#1c2533" stroke-width="1"/>`;
+ for(let gy=(H/2)%gstep;gy<H;gy+=gstep)g+=`<line x1="0" y1="${gy.toFixed(1)}" x2="${W}" y2="${gy.toFixed(1)}" stroke="#1c2533" stroke-width="1"/>`;
+ let d='',dist=0,prev=null,next=1000,marks='';
+ for(const p of pts){const x=px(p),y=py(p);if(!prev||p[2]===1){d+=`M${x.toFixed(1)},${y.toFixed(1)}`}else{d+=`L${x.toFixed(1)},${y.toFixed(1)}`;dist+=hav({lat:prev[0],lon:prev[1]},{lat:p[0],lon:p[1]});
+   while(dist>=next){marks+=`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#0b0f16" stroke="var(--ink)" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" style="font:800 10px var(--fontr);fill:var(--ink)">${next/1000}</text></g>`;next+=1000}}prev=p}
+ const a=pts[0],b=pts[pts.length-1];const lab=meters>=1000?meters/1000+' km':meters+' m';
+ return `<rect width="${W}" height="${H}" rx="14" fill="#0f1520"/>${g}<path d="${d}" fill="none" stroke="rgba(10,132,255,.35)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#0a84ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>${marks}
+ <circle cx="${px(a).toFixed(1)}" cy="${py(a).toFixed(1)}" r="7" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+ ${o.live?`<circle class="wo-here" cx="${px(b).toFixed(1)}" cy="${py(b).toFixed(1)}" r="14" fill="rgba(10,132,255,.25)"/><circle cx="${px(b).toFixed(1)}" cy="${py(b).toFixed(1)}" r="7" fill="#0a84ff" stroke="#fff" stroke-width="2.5"/>`:`<circle cx="${px(b).toFixed(1)}" cy="${py(b).toFixed(1)}" r="7" fill="#ef4444" stroke="#fff" stroke-width="2"/>`}
+ <line x1="12" y1="${H-12}" x2="${(12+gstep).toFixed(1)}" y2="${H-12}" stroke="var(--mut)" stroke-width="2"/><text x="12" y="${H-17}" style="font:600 10px var(--font);fill:var(--mut)">${lab}</text>`}
+function splitsHtml(sp,lastPart,cyc){if(!sp.length&&!lastPart)return '<p class="small mut" style="margin:6px 0 0">Your first split shows after 1 km.</p>';
+ const all=sp.map((s,i)=>({k:String(i+1),s,f:1}));if(lastPart)all.push({k:(lastPart.m/1000).toFixed(2),s:lastPart.s,f:lastPart.m/1000});
+ const per=all.map(x=>x.s/x.f),best=Math.min(...per),worst=Math.max(...per);
+ return `<div class="wo-split small mut" style="padding-top:2px"><span>Km</span><span></span><span style="text-align:right">${cyc?'km/h':'Pace'}</span></div>`+all.map((x,i)=>{const v=per[i];const w=worst>best?.35+.65*(worst-v)/(worst-best):1;
+  return `<div class="wo-split"><b>${esc(x.k)}</b><span class="wo-sbar"><i style="width:${(w*100).toFixed(0)}%;background:${v===best&&all.length>1?'var(--g)':'#0a84ff'}"></i></span><b style="text-align:right">${cyc?speedTxt(3600/v):paceTxt(v)}</b></div>`}).join('')}
+
+/* ---------- the live screen ---------- */
+function gpsLine(){const s=WO.gps;return s==='on'?(fin(WO.acc)?`GPS ±${Math.round(WO.acc)} m`:'GPS on'):s==='starting'?'Finding GPS…':s==='asking'?'Allow location on the iPhone prompt':s==='denied'?'Location is off for PULSE':s==='old'?'GPS needs the newest PULSE app':s==='none'?'No GPS here':s==='error'?'GPS problem':'GPS off'}
+function renderWorkout(){const v=$('#v-workout');if(!v)return;const A=woAct();
+ if(!A){const w=WO.summary&&S.workouts.find(x=>x.id===WO.summary);
+  if(w){v.innerHTML=`<div class="card wo-hero"><span class="pill" style="color:var(--g)">✓ Saved</span><h2 style="margin:10px 0 2px;font-size:26px">${esc(w.a)}</h2><p class="small mut" style="margin:0">${esc(dayLabel(w.d))} · ${timeOf(w.t)}–${timeOf(w.end)}</p></div>${woSummaryCard(w,'woSumMap',true)}
+   <button class="btn wide" data-wo="done" style="margin-top:4px">Done</button>`;drawRoute('woSumMap',w.route,false);return}
+  v.innerHTML=`<div class="card empty" style="text-align:center">No activity is running.</div><div class="card"><h3>Start an activity</h3><div class="chips" style="flex-wrap:wrap;display:flex;gap:8px;margin-top:10px">${ACTS.map(a=>`<button class="chip" data-start="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>`;return}
+ const paused=!!A.pa,cyc=isCycle(A.a);
+ let h=`<div class="card wo-hero"><div class="row between"><span class="pill wo-state" style="color:${paused?'var(--y)':'var(--r)'}"><i class="${paused?'':'wo-dot'}">●</i> ${paused?'PAUSED':'LIVE'}</span><span class="small mut">started ${timeOf(A.t)}</span></div>
+  <div class="wo-time" id="woTime">00:00</div><p class="small mut" style="margin:0">moving time</p></div>
+  <div class="card"><div class="row between" style="align-items:flex-end"><div><span class="small mut">Heart rate</span><div class="row" style="align-items:baseline;gap:6px"><b class="wo-big" id="woBpm">--</b><span class="mut">bpm</span></div></div>
+  <div style="text-align:right"><span class="small mut">Strain</span><div class="wo-mid" id="woStr">0.0</div></div></div>
+  <div class="wo-zbar" id="woZ">${WZC.map((c,i)=>`<i data-z="${i}"></i>`).join('')}</div><p class="small" id="woZl" style="margin:8px 0 0">Waiting for your strap…</p></div>`;
+ if(A.gps)h+=`<div class="wo-grid"><div class="wo-cell"><span>Distance</span><b id="woKm">0.00</b><small>km</small></div><div class="wo-cell"><span>${cyc?'Speed':'Pace'}</span><b id="woPace">--</b><small>${cyc?'km/h now':'min/km now'}</small></div>
+  <div class="wo-cell"><span>${cyc?'Avg speed':'Avg pace'}</span><b id="woAvg">--</b><small>${cyc?'km/h':'min/km'}</small></div><div class="wo-cell"><span>Splits</span><b id="woSplitN">0</b><small id="woGps">${esc(gpsLine())}</small></div></div>
+  ${WO.gps==='denied'?`<div class="card"><p style="margin:0 0 10px"><b>Location is off for PULSE.</b> iPhone Settings → PULSE → Location → <b>While Using the App</b>. Then come back here.</p><button class="btn ghost wide" data-wo="settings">Open Settings</button></div>`:''}
+  ${WO.gps==='old'?`<div class="card"><p style="margin:0"><b>GPS needs the newest PULSE app.</b> Open AltStore → My Apps → update PULSE. Time and heart rate still work.</p></div>`:''}
+  <div class="card"><div class="ch"><h3>Route</h3><span class="small mut" id="woGps2">${esc(gpsLine())}</span></div><div class="fig tall wo-map" id="woMap" data-noswipe></div></div>
+  <div class="card"><h3>Splits</h3><div id="woSplits"></div></div>`;
+ else h+=`<div class="card"><div class="row between"><div><b>GPS is off</b><p class="small mut" style="margin:2px 0 0">Time, heart rate and strain only.</p></div><button class="btn ghost" data-wo="gpson">Use GPS</button></div></div>`;
+ h+=WO.confirm?`<div class="card wo-confirm"><p style="margin:0 0 10px;font-weight:700">End ${esc(A.a)}?</p><button class="btn wide" data-wo="save" style="background:var(--g);color:#04140a">Save workout</button><div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost" data-wo="keep" style="flex:1">Keep going</button><button class="btn ghost" data-wo="discard" style="flex:1;color:var(--r)">Discard</button></div></div>`
+  :`<div class="wo-ctl"><button class="btn" data-wo="pause" style="background:${paused?'var(--g)':'var(--card2)'};color:${paused?'#04140a':'var(--ink)'}">${paused?'▶ Resume':'❚❚ Pause'}</button><button class="btn" data-wo="end" style="background:var(--r);color:#fff">■ End</button></div>`;
+ v.innerHTML=h;WO.mapN=-1;WO.splitN=-1;woTick(true)}
+function drawRoute(id,rt,liveDot){draw(id,(W,H)=>routeSvg(W,H,rt,{live:liveDot,empty:liveDot?(WO.gps==='on'?'Move a little to draw your route':gpsLine()):'No route'}))}
+function woTick(force){const A=woAct();const el=$('#actClock');if(el&&A){el.textContent=clock(movSec(A,Date.now()))}
+ if(view!=='workout'||!A||!$('#woTime'))return;const now=Date.now();
+ $('#woTime').textContent=clock(movSec(A,now));
+ const fresh=WO.bpm&&now-WO.bpmT<15000;const z=zoneOf(fresh?WO.bpm:null);const b=$('#woBpm');b.textContent=fresh?WO.bpm:'--';b.style.color=fresh?zoneCol(z.i):'var(--mut)';
+ $('#woStr').textContent=woStrain(A).toFixed(1);
+ $$('#woZ i').forEach((x,i)=>{x.style.background=fresh&&i<=z.i?WZC[i]:'var(--card2)';x.classList.toggle('on',fresh&&i===z.i)});
+ $('#woZl').innerHTML=fresh?(z.i>=0?`<b style="color:${zoneCol(z.i)}">Zone ${z.i+1}</b> <span class="mut">· ${z.pct}% of max heart rate</span>`:`<span class="mut">Easy · below zone 1 (${z.pct}% of max)</span>`):`<span class="mut">${NATIVE?(live.on?'Waiting for your strap…':'Live heart rate is off'):'Live heart rate needs the PULSE app and your strap.'}</span>`;
+ if(!A.gps)return;
+ $('#woKm').textContent=kmTxt(A.m);const cp=curPace(),ap=avgPace(A,now),cyc=isCycle(A.a);
+ $('#woPace').textContent=A.pa?'--':cyc?speedTxt(cp):paceTxt(cp);$('#woAvg').textContent=cyc?speedTxt(ap):paceTxt(ap);$('#woSplitN').textContent=(A.sp||[]).length;
+ const gl=gpsLine();if($('#woGps'))$('#woGps').textContent=gl;if($('#woGps2'))$('#woGps2').textContent=gl;
+ const n=A.rt.length;if(force||n!==WO.mapN&&now-WO.mapT>2500){WO.mapN=n;WO.mapT=now;drawRoute('woMap',A.rt.map(r=>r[3]?[r[0],r[1],1]:[r[0],r[1]]),true)}
+ const sn=(A.sp||[]).length;if(force||sn!==WO.splitN){WO.splitN=sn;let p=0;const sp=(A.sp||[]).map(s=>{const d=s-p;p=s;return d});$('#woSplits').innerHTML=splitsHtml(sp,null,cyc)}}
+setInterval(()=>{woTick();if(woAct())woSave(false)},1000);
+
+/* ---------- summary card (live screen after End, and the Strain tab) ---------- */
+function woSummaryCard(w,mapId,big){const cyc=isCycle(w.a);const cells=[];
+ cells.push(['Time',clock(w.mov||w.min*60),'moving']);
+ if(fin(w.km))cells.push(['Distance',w.km.toFixed(2),'km']);
+ if(fin(w.pace))cells.push([cyc?'Avg speed':'Avg pace',cyc?speedTxt(3600/w.pace):paceTxt(w.pace),cyc?'km/h':'min/km']);
+ if(fin(w.avg))cells.push(['Avg heart rate',String(w.avg),'bpm'+(fin(w.max)?' · max '+w.max:'')]);
+ if(fin(w.str))cells.push(['Strain',w.str.toFixed(1),'of 21']);
+ const zs=Array.isArray(w.z)&&w.z.some(x=>x>0)?`<div class="wo-zrow">${w.z.map((p,i)=>p>0?`<i style="flex:${p};background:${WZC[i]}" title="Zone ${i+1} ${p}%"></i>`:'').join('')}</div><p class="small mut" style="margin:4px 0 0">${w.z.map((p,i)=>p>0?`Z${i+1} ${p}%`:'').filter(Boolean).join(' · ')}</p>`:'';
+ const hasRoute=Array.isArray(w.route)&&w.route.length>1;let p=0;
+ return `<div class="card wo-sum">${big?'':`<div class="ch"><h3>${cyc?'🚴':/walk/i.test(w.a)?'🚶':/run/i.test(w.a)?'🏃':'⚡'} ${esc(w.a)}</h3><span class="small mut">${timeOf(w.t)} · ${hmShort(w.min)}</span></div>`}
+  <div class="wo-grid sm">${cells.map(c=>`<div class="wo-cell"><span>${c[0]}</span><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div>`).join('')}</div>${zs}
+  ${hasRoute?`<div class="fig ${big?'tall':''} wo-map" id="${mapId}" data-noswipe style="margin-top:12px"></div>`:w.gps===0?'<p class="small mut" style="margin:10px 0 0">GPS was on, but no route was recorded.</p>':''}
+  ${(w.splits&&w.splits.length)||w.last?`<details class="exd" ${big?'open':''}><summary><span>Splits</span><span class="small mut">${(w.splits||[]).length} km</span></summary>${splitsHtml(w.splits||[],w.last,cyc)}</details>`:''}
+  ${big?'':`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" data-wodel="${esc(w.id)}" style="min-height:36px;padding:6px 12px;font-size:13px">Delete</button></div>`}</div>`}
+const _renderStrainW=renderStrain;renderStrain=function(){_renderStrainW();const v=$('#v-strain');if(!v)return;const ws=S.workouts.filter(w=>w.d===sel&&w.live).sort((a,b)=>a.t-b.t);if(!ws.length)return;
+ const h=ws.map((w,i)=>woSummaryCard(w,'woStrMap'+i,false)).join('');const first=v.querySelector('.card');if(first)first.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('beforeend',h);
+ ws.forEach((w,i)=>{if(w.route&&w.route.length>1)drawRoute('woStrMap'+i,w.route,false)})};
+
+/* ---------- Home / Strain "in progress" card ---------- */
+const _actCardW=actCard;actCard=function(){const A=woAct();if(!A)return _actCardW();const now=Date.now();
+ return `<div class="card actrun"><button class="wo-open" data-go="workout" style="all:unset;display:block;width:100%;cursor:pointer"><div class="row between"><div><span class="small mut">${A.pa?'Paused':'In progress'} · tap to open</span><h3 style="margin:2px 0 0">${A.pa?'❚❚':'<i class="wo-dot" style="font-style:normal;color:var(--r)">●</i>'} ${esc(A.a)}</h3></div>
+  <div style="text-align:right"><div class="num" id="actClock" style="font-size:26px;font-weight:800;font-family:var(--fontr)">${clock(movSec(A,now))}</div>${A.gps?`<span class="small mut">${kmTxt(A.m)} km</span>`:''}</div></div></button>
+  <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost" data-go="workout" style="flex:1">Open live screen</button><button class="btn" data-act="actStop" style="flex:1;background:var(--r);color:#fff">End</button></div></div>`};
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{const st=e.target.closest('[data-start]');if(!st)return;e.stopPropagation();e.preventDefault();if(woAct()){go('workout');return}askGps(st.dataset.start)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wo]');const del=e.target.closest('[data-wodel]');
+ if(del){const id=del.dataset.wodel;const w=S.workouts.find(x=>x.id===id);if(!w)return;S.workouts=S.workouts.filter(x=>x!==w);save();render();toast(`${w.a} deleted`,()=>{S.workouts.push(w);S.workouts.sort((a,b)=>b.t-a.t);save();render()});return}
+ if(!b)return;const a=b.dataset.wo;
+ if(a==='pause')woPause();else if(a==='end'){WO.confirm=true;haptic('medium');renderWorkout()}else if(a==='keep'){WO.confirm=false;renderWorkout()}
+ else if(a==='save'){const w=finishAct();if(w){toast(`${w.a} saved`);renderWorkout()}}
+ else if(a==='discard'){if(b.dataset.armed){discardAct();go('home')}else{b.dataset.armed='1';b.textContent='Tap again to discard'}}
+ else if(a==='done'){const w=WO.summary&&S.workouts.find(x=>x.id===WO.summary);WO.summary=null;if(w)sel=w.d;go('strain')}
+ else if(a==='gpson'){const A=woAct();if(!A)return;A.gps=true;A.rt=A.rt||[];A.m=A.m||0;A.sp=A.sp||[];A.lt=Date.now()-1000;WO.brk=true;S.cfg.gpsPref=Object.assign({},S.cfg.gpsPref,{[A.a]:true});gpsOn(false);save();renderWorkout()}
+ else if(a==='settings')post({type:'openSettings'})});
+/* Log sheet → Workout: start it live now */
+const _renderSheetW=renderSheet;renderSheet=function(){_renderSheetW();const s=sheetState;if(!s||s.step!=='detail'||habit(s.k)?.kind!=='workout')return;const sv=$('#sheetBody [data-sheet="save"]');
+ if(sv&&!$('#woLiveBtn'))sv.insertAdjacentHTML('beforebegin',`<button class="btn wide" id="woLiveBtn" data-sheet="live" style="margin-top:16px;background:var(--r);color:#fff">▶ Start now (live screen)</button><p class="small mut" style="margin:6px 0 0;text-align:center">or save one you already did:</p>`)};
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-sheet="live"]');if(!b)return;const nm=($('#woName')?.value||'').trim()||'Workout';closeSheet();setTimeout(()=>{if(woAct())go('workout');else askGps(nm)},250)});
+
+/* ---------- native messages ---------- */
+function woGpsState(m){const A=woAct();const st=m.state;
+ if(st==='on'){WO.gps='on';WO.gpsErr='';if(A&&A.gps)post({type:'gpsResend',since:A.lt||A.t})}
+ else if(st==='asking'||st==='denied'||st==='off')WO.gps=A&&A.gps&&st==='off'?'starting':st;
+ if(m.error)WO.gpsErr=m.error;
+ if(A&&A.gps&&st==='off'&&NATIVE)post({type:'gpsStart',resume:true});
+ if(view==='workout')renderWorkout()}
+if(window.pulseNative){const _rWo=window.pulseNative.receive;window.pulseNative.receive=m=>{try{
+ if(m&&m.type==='gps'){woGps(m.points||[]);return}
+ if(m&&m.type==='gpsState'){woGpsState(m);return}
+ if(m&&m.type==='live')woHr(m.bpm)}catch(err){console.error(err)}
+ _rWo(m)}}
+document.addEventListener('visibilitychange',()=>{const A=woAct();if(!A)return;if(document.visibilityState==='visible'){if(A.gps&&NATIVE)post({type:'gpsResend',since:A.lt||A.t});woTick(true)}else woSave(true)});
+
+/* ---------- draw: title, resume after a restart ---------- */
+const _renderWo=render;render=function(){_renderWo();try{
+ if(view==='workout'){const A=woAct();$('#title').firstChild.textContent=A?A.a:WO.summary?'Workout saved':'Workout'}
+ const A=woAct();if(A&&!WO.booted&&!S.demo){WO.booted=true;if(A.gps)gpsOn(true);liveOn()}}catch(e){}};
+Object.defineProperty(window,'__wo',{get:()=>({WO,act:woAct(),zoneOf,hav,routeSvg,simplifyRoute,curPace,avgPace,movSec,finishAct,startAct,askGps})});
 
 /* ================= PULSE 3.3: learn from how the app is used =================
    Notes what people try that does not work, so the next version can fix it:

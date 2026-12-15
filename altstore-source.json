@@ -18,11 +18,11 @@
    "versions": [
     {
      "version": "1.0",
-     "buildVersion": "28",
-     "date": "2026-12-15T00:14:58.322Z",
-     "localizedDescription": "Build 28.",
-     "downloadURL": "https://raw.githubusercontent.com/ImGENERAL/pulse-web/ipa/PULSE-28.ipa",
-     "size": 626845,
+     "buildVersion": "29",
+     "date": "2026-12-15T00:22:15.151Z",
+     "localizedDescription": "Build 29.",
+     "downloadURL": "https://raw.githubusercontent.com/ImGENERAL/pulse-web/ipa/PULSE-29.ipa",
+     "size": 648314,
      "minOSVersion": "16.0"
     }
    ],
@@ -35,12 +35,15 @@
     "backgroundModes": [
      "bluetooth-central",
      "fetch",
-     "processing"
+     "processing",
+     "location"
     ],
     "privacy": {
      "NSBluetoothAlwaysUsageDescription": "Connects to your WHOOP strap.",
      "NSHealthShareUsageDescription": "Reads glucose from Apple Health.",
-     "NSLocalNetworkUsageDescription": "Sends your data to PULSE Hub on your PC."
+     "NSLocalNetworkUsageDescription": "Sends your data to PULSE Hub on your PC.",
+     "NSLocationWhenInUseUsageDescription": "GPS distance, pace and route map during a workout you start.",
+     "NSLocationAlwaysAndWhenInUseUsageDescription": "Keeps tracking your route while a workout runs with the screen locked."
     }
    }
   }
