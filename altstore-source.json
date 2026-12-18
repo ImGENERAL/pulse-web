@@ -18,11 +18,11 @@
    "versions": [
     {
      "version": "1.0",
-     "buildVersion": "29",
-     "date": "2026-12-15T00:22:15.151Z",
-     "localizedDescription": "Build 29.",
-     "downloadURL": "https://raw.githubusercontent.com/ImGENERAL/pulse-web/ipa/PULSE-29.ipa",
-     "size": 648314,
+     "buildVersion": "30",
+     "date": "2026-12-18T13:54:00.887Z",
+     "localizedDescription": "Build 30.",
+     "downloadURL": "https://raw.githubusercontent.com/ImGENERAL/pulse-web/ipa/PULSE-30.ipa",
+     "size": 670358,
      "minOSVersion": "16.0"
     }
    ],

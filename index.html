@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07090d">
-<meta name="pulse-version" content="202612150021">
+<meta name="pulse-version" content="202612181353">
 <title>PULSE</title>
 <meta name="claude:search" content="PULSE is a personal health app for a WHOOP strap and a Dexcom glucose sensor. It shows recovery, sleep stages, strain, heart rate and glucose as rings and charts, lets you log caffeine, meals and habits with their time, and finds which habits change your sleep and recovery. Dark, phone-style app with a bottom tab bar, like a wearable companion app.">
 <style>
@@ -14,7 +14,7 @@
    COLOUR near-black ground; recovery green/amber/red; sleep periwinkle; strain blue; glucose teal; caffeine brown-orange
    TYPE Apple system font (SF Pro), SF Pro Rounded for big numbers; no web fonts (works offline, no flash), heavy tabular numerals for readouts
    LAYOUT phone first: header, scrolling cards, fixed bottom tab bar, floating log button; up to 720px column on desktop */
-:root{color-scheme:dark;--bg:#07090d;--card:#10141b;--card2:#171c25;--line:#232a36;--ink:#eef2f7;--mut:#8c97a8;--dim:#5d6878;
+:root{color-scheme:dark;--bg:#07090d;--card:#10141b;--card2:#171c25;--line:#232a36;--ink:#eef2f7;--mut:#8c97a8;--dim:#7b879a;
 --g:#16c784;--y:#f5b81c;--r:#ff4d5e;--b:#3b82f6;--s:#7b8cff;--deep:#3d4fe0;--rem:#a78bfa;--light:#9db2ff;--awake:#f59e8b;--teal:#22c4c9;--caf:#d98a4b;
 --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,system-ui,sans-serif;--fontr:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;--ease:cubic-bezier(.32,.72,0,1);
 --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
@@ -35,7 +35,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.15}
 .app{max-width:720px;margin:0 auto;min-height:100%;padding-top:var(--hdrH,96px);padding-bottom:calc(110px + var(--safe-b))}
 .hdr{position:fixed;top:0;left:0;right:0;max-width:720px;margin:0 auto;z-index:20;padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:10px;transition:padding .35s var(--ease)}
 .hdr h1{font-size:30px;font-weight:800;flex:1;transition:font-size .35s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hdr .sub{font-size:13px;color:var(--mut);font-weight:500;display:block;letter-spacing:0;max-height:20px;transition:opacity .25s,max-height .35s var(--ease)}
+.hdr .sub{font-size:13px;color:var(--mut);font-weight:500;display:block;letter-spacing:0;line-height:1.5;max-height:22px;transition:opacity .25s,max-height .35s var(--ease)}
 .ib{width:40px;height:40px;border-radius:50%;border:0;background:rgba(38,45,58,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:var(--ink);flex:none}
 .ib:disabled{opacity:.35}
 .ib svg{width:20px;height:20px}
@@ -45,7 +45,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.15}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px}
 .card h3{font-size:17px;font-weight:700}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
-.ch .mut{font-size:13px}
+.ch .mut{font-size:13px}.ch h3{flex:none;max-width:72%}.ch>.small.mut{text-align:right}
 .mut{color:var(--mut)}.dim{color:var(--dim)}.small{font-size:13px}
 .up{color:var(--g)}.dn{color:var(--r)}.warn{color:var(--y)}
 .rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
@@ -66,6 +66,8 @@ svg text{font:11px var(--font);fill:var(--mut)}
 .drv .bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--dim)}
 .drv .bar i{position:absolute;top:0;bottom:0;border-radius:6px}
 .drv b{text-align:right;font-variant-numeric:tabular-nums}
+.why{padding:9px 0;border-top:1px solid var(--line)}.why:first-of-type{border-top:0;padding-top:2px}.why .wl{display:flex;align-items:baseline;gap:8px;font-size:15px}.why .wl span{flex:1}.why .wl b{min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}.why .bar{position:relative;height:6px;background:var(--card2);border-radius:4px;margin-top:7px}.why .bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--dim)}.why .bar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.gly{width:20px;height:20px;display:block;flex:none}.dot .gly,.gev .gly{width:18px;height:18px}.ichz .gly{position:static!important;inset:auto;width:18px!important;height:18px!important}.ichz button{display:grid;place-items:center;padding:0}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{display:grid;grid-template-columns:auto 12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .tl li:last-child{border-bottom:0}
@@ -126,7 +128,7 @@ input[type=checkbox]:checked{background:var(--g)}input[type=checkbox]:checked::a
 .alert{border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
 .alert b{display:block}
 .empty{color:var(--mut);text-align:center;padding:22px 8px;font-size:14px}
-.tabbar{position:fixed;left:12px;right:12px;bottom:max(10px,calc(var(--safe-b) - 6px));max-width:560px;margin:0 auto;z-index:30;background:rgba(24,29,39,.66);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border:.5px solid rgba(255,255,255,.1);border-radius:32px;box-shadow:0 12px 32px rgba(0,0,0,.5);padding:5px;display:flex;justify-content:center}
+.tabbar{position:fixed;left:12px;right:12px;bottom:max(10px,calc(var(--safe-b) - 6px));max-width:560px;margin:0 auto;z-index:30;background:rgba(20,25,34,.97);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border:.5px solid rgba(255,255,255,.1);border-radius:32px;box-shadow:0 12px 32px rgba(0,0,0,.5);padding:5px;display:flex;justify-content:center}
 .tabbar .in{position:relative;display:grid;grid-template-columns:repeat(5,1fr);width:100%}
 .tabind{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:27px;background:rgba(255,255,255,.1);pointer-events:none;transition:transform .5s var(--ease),opacity .3s}
 .tabbar button{position:relative;z-index:1;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;padding:6px 0;min-height:52px;transition:color .3s}
@@ -278,7 +280,9 @@ const fmt=(v,d=0)=>fin(v)?Number(v).toFixed(d):'—';
 const hm=min=>fin(min)?Math.floor(min/60)+'h '+pad(Math.round(min%60))+'m':'—';
 const hmShort=min=>fin(min)?(min>=60?Math.floor(min/60)+'h'+(Math.round(min%60)?' '+Math.round(min%60)+'m':''):Math.round(min)+'m'):'—';
 const clockTxt=h=>{if(!fin(h))return '—';let x=((h%24)+24)%24;let H=Math.floor(x),M=Math.round((x-H)*60);if(M===60){H=(H+1)%24;M=0}return pad(H)+':'+pad(M)};
-const timeOf=t=>new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+/* every time in PULSE is 24-hour, the same as clockTxt: 12 h and 24 h were mixed on one screen before */
+const timeOf=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dateTimeOf=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+timeOf(t);
 const parseLocal=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null};
 const dayLabel=k=>{const t=today();if(k===t)return 'Today';if(k===addDays(t,-1))return 'Yesterday';return fromKey(k).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
 const recColor=r=>!fin(r)?'var(--dim)':r>=67?'var(--g)':r>=34?'var(--y)':'var(--r)';
@@ -378,6 +382,9 @@ const HAB=[
  {k:'nap',n:'Nap',c:'#7b8cff',ic:'Z'},{k:'water',n:'Lots of water',c:'#38bdf8',ic:'W'},{k:'read_bed',n:'Read in bed',c:'#a3e635',ic:'R'},
  {k:'supp_mag',n:'Magnesium',c:'#2dd4bf',ic:'Mg'},{k:'melatonin',n:'Melatonin',c:'#c084fc',ic:'Me'},{k:'fasting',n:'Fasting',c:'#fbbf24',ic:'F'},
  {k:'shower',n:'Hot shower',c:'#fb923c',ic:'H'},{k:'sick',n:'Feeling sick',c:'#fb7185',ic:'+'},{k:'workout_manual',n:'Workout',c:'#3b82f6',ic:'W',kind:'workout'}];
+/* icon for a habit or an insight (the shapes are GLY in 30_charts.js) */
+const HICON={caffeine:'cup',caf_bed:'cup',meal:'fork',late_meal:'fork',sugar:'candy',screen_bed:'phone',study_late:'pen',stress:'wave',stress_day:'wave',nap:'moon',late_bed:'moon',short_sleep:'moon',water:'drop',night_g:'drop',night_low:'drop',read_bed:'book',supp_mag:'pill',melatonin:'pill',fasting:'clock',irregular:'clock',shower:'flame',sick:'thermo',workout_manual:'dumbbell',late_workout:'dumbbell',late_wo:'dumbbell',heavy_lift:'dumbbell',hard_day:'bolt',wo_low:'bolt'};
+const habIcon=(id,txt)=>{const n=HICON[String(id).replace(/^h:/,'')]||(String(id).startsWith('j:')?'book':'');return n?glyph(n):esc(txt||'•')};
 const habit=k=>HAB.find(h=>h.k===k)||(k==='late_meal'?HAB[1]:k==='late_workout'?HAB[14]:{k,n:k.startsWith('c:')?k.slice(2):k.replace(/_/g,' '),c:'#94a3b8',ic:'•'});
 const logLabel=l=>{if(l.k==='caffeine'){const c=CAF.find(x=>x.id===l.src);return `${c?c.n:'Caffeine'}${l.qty>1?' ×'+l.qty:''} · ${Math.round(l.amt??95)} mg`}if(l.k==='meal'||l.k==='late_meal')return `${{light:'Light',normal:'Normal',heavy:'Big'}[l.sz||(l.k==='late_meal'?'heavy':'normal')]} meal`;if(l.k==='stress')return `Stressed${l.lvl?' · '+['','a little','quite','very'][l.lvl]:''}`;if(l.k==='workout_manual')return `Workout${l.min?' · '+l.min+' min':''}`;return habit(l.k).n};
 const effDay=t=>{const d=new Date(t);if(d.getHours()<4)return dkey(d);d.setDate(d.getDate()+1);return dkey(d)};
@@ -471,6 +478,11 @@ function solveModel(rows){const P=4,XtX=[...Array(P)].map((_,i)=>[...Array(P)].m
 const W0={a:54,h:12,r:-6,s:6};
 
 /* ================= analysis per day ================= */
+/* Sleep need for the night that ends on day k: your base + yesterday's strain + a part of the last 3 nights' shortfall.
+   One formula for scoring a night AND for planning tonight, so Today, the planner and the alarm always agree. */
+function sleepNeed(k){const needs=dayKeys().slice(-90).map(x=>isOfficial(S.days[x])?S.days[x].need:null).filter(fin);const base=needs.length>=10?median(needs):460;
+ const ps=S.days[addDays(k,-1)]?.str;let short=0;for(let i=1;i<=3;i++){const x=S.days[addDays(k,-i)];if(x&&fin(x.asl)&&fin(x.need))short+=Math.max(0,x.need-x.asl)}
+ const strain=fin(ps)?Math.max(0,ps-10)*5:0,debt=Math.min(45,short/3*.3);return {need:Math.round(base+strain+debt),base,strain,debt}}
 function analyzeDay(k,W){const d=S.days[k]??={};const off=isOfficial(d);let sl=sleepAnalysis(k);
  if(sl&&sl.ongoing){d.inProg=1;for(const f of ['on','wk','bed','asl','awk','lt','dp','rem','eff','dist','sp','debt','need','rec','drv','cons'])if(!off)delete d[f];sl=null}else delete d.inProg;
  if(sl){d.srhr=sl.srhr??d.srhr;d.shrv=sl.shrv??d.shrv;if(sl.stmp!=null)d.stmp=sl.stmp;
@@ -478,9 +490,7 @@ function analyzeDay(k,W){const d=S.days[k]??={};const off=isOfficial(d);let sl=s
  if(!off&&S.intraday[k]){const st=dayStrain(k);if(st!=null){d.str=st;d.est=1}}
  if(S.intraday[k])attachWorkouts(k);
  d.naps=napsOf(k).length||undefined;
- if(!off&&fin(d.asl)){const needs=dayKeys().slice(-90).map(x=>isOfficial(S.days[x])?S.days[x].need:null).filter(fin);const base=needs.length>=10?median(needs):460;
-  const ps=S.days[addDays(k,-1)]?.str;let short=0;for(let i=1;i<=3;i++){const x=S.days[addDays(k,-i)];if(x&&fin(x.asl)&&fin(x.need))short+=Math.max(0,x.need-x.asl)}
-  d.need=Math.round(base+(fin(ps)?Math.max(0,ps-10)*5:0)+Math.min(45,short/3*.3));d.sp=Math.min(100,Math.round(d.asl/d.need*100));d.debt=Math.max(0,d.need-d.asl)}
+ if(!off&&fin(d.asl)){d.need=sleepNeed(k).need;d.sp=Math.min(100,Math.round(d.asl/d.need*100));d.debt=Math.max(0,d.need-d.asl)}
  if(fin(d.on)){const u=usualBed(k);d.onDev=u!=null?Math.round((d.on-u)*60):undefined;
   const dv=[];for(let i=1;i<=4;i++){const x=S.days[addDays(k,-i)];if(fin(x?.on)&&fin(x?.wk)&&fin(d.wk))dv.push((Math.abs(d.on-x.on)+Math.abs(d.wk-x.wk))*30)}if(dv.length>=2&&!off)d.cons=Math.round(clamp(100-mean(dv)*.8,0,100))}
  const bm=bedMs(k);
@@ -553,8 +563,8 @@ function signals(k){const out=[];const rng=(f,n,end)=>{const v=[];for(let i=0;i<
  const gn=S.glucose[k];if(gn&&gn.tbr>=4)out.push({lvl:'warn',t:`${gn.tbr.toFixed(0)}% of readings below 70 mg/dL`,d:'Check your Dexcom app and follow your care plan.'});
  return out}
 function guidance(k){const d=S.days[k]||{};const r=d.rec;const tgt=!fin(r)?null:r>=67?[14,18]:r>=34?[10,14]:[0,10];
- const wakes=[];for(let i=0;i<7;i++){const x=S.days[addDays(k,-i)]?.wk;if(fin(x))wakes.push(x)}const wk=wakes.length>=3?median(wakes):null;const need=(d.need||460)/60;const bed=wk!=null?wk+24-need-.25:null;
- return {tgt,bed,need,wk}}
+ const wakes=[];for(let i=0;i<7;i++){const x=S.days[addDays(k,-i)]?.wk;if(fin(x))wakes.push(x)}const wk=wakes.length>=3?median(wakes):null;
+ return {tgt,wk}}
 /* ================= drawing helpers ================= */
 const ROS=new Map();
 function draw(id,fn){const host=document.getElementById(id);if(!host)return;const svg=host.querySelector('svg')||host.appendChild(document.createElementNS('http://www.w3.org/2000/svg','svg'));
@@ -562,8 +572,24 @@ function draw(id,fn){const host=document.getElementById(id);if(!host)return;cons
  ROS.get(id)?.disconnect();const ro=new ResizeObserver(run);ro.observe(host);ROS.set(id,ro);run()}
 const sc=(d0,d1,r0,r1)=>v=>r0+(v-d0)/((d1-d0)||1)*(r1-r0);
 function ticks(lo,hi,n=4){const span=hi-lo||1;const st=Math.pow(10,Math.floor(Math.log10(span/n)));const step=[1,2,2.5,5,10].map(m=>m*st).find(x=>span/x<=n)||st*10;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(6));return t}
+/* line icons, one family (24x24, round 2px strokes). Use glyph(name) instead of letters, emoji or unicode symbols. */
+const GLY={cup:'<path d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2.5M12 3v2.5"/>',
+ fork:'<path d="M5.5 3v5a3 3 0 0 0 6 0V3M8.5 3v18M17.5 21v-7M17.5 14c-2 0-3-2-3-5s1.5-6 3-6z"/>',
+ candy:'<circle cx="12" cy="12" r="4"/><path d="M8.4 10 4 8.5 5.5 5l4 3.8M15.6 14l4.4 1.5-1.5 3.5-4-3.8"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>',
+ pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',book:'<path d="M12 6.5c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/>',
+ wave:'<path d="M3 12h3l2-5 4 10 2-5h7"/>',moon:'<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.2 8.2 0 1 0 20 14.5z"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',pill:'<rect x="3" y="8.2" width="18" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="M9.3 9.3l5.4 5.4"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',flame:'<path d="M12 3c.8 3.6 5.5 5.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 1-3.4 2.2-4.6.4 1.6 1.2 2.3 2 2.6C11.4 8.600 10.800 5.500 12 3z"/>',
+ thermo:'<path d="M10 13.6V5a2 2 0 1 1 4 0v8.600a4 4 0 1 1-4 0z"/>',dumbbell:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',
+ up:'<path d="M12 19V5M6 11l6-6 6 6"/>',alert:'<path d="M12 4 3 19.500h18zM12 10v4M12 17v.01"/>',check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',reset:'<path d="M4.500 12a7.500 7.500 0 1 0 2.200-5.300L4.500 9M4.500 4v5h5"/>'};
+const glyph=n=>`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLY[n]||''}</svg>`;
+/* ring text gets smaller when it is long, so "5h 44m" stays inside the ring */
+const ringPx=t=>{const n=String(t).length;return n<=3?32:n===4?29:n===5?25:n===6?22:19};
 function ring(frac,color,big,unit,track='var(--card2)'){const r=52,C=2*Math.PI*r,f=clamp(frac||0,0,1);
- return `<svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="${r}" fill="none" stroke="${track}" stroke-width="11"/><circle cx="65" cy="65" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 65 65)" style="transition:stroke-dasharray .6s"/><text x="65" y="${unit?66:72}" text-anchor="middle" style="font:800 30px var(--fontr);fill:var(--ink);letter-spacing:-1px">${esc(big)}</text>${unit?`<text x="65" y="88" text-anchor="middle" style="font:600 12px var(--font);fill:var(--mut)">${esc(unit)}</text>`:''}</svg>`}
+ return `<svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="${r}" fill="none" stroke="${track}" stroke-width="11"/><circle cx="65" cy="65" r="${r}" fill="none" stroke="${f>0?color:'none'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 65 65)" style="transition:stroke-dasharray .6s"/><text x="65" y="${unit?66:72}" text-anchor="middle" style="font:800 ${ringPx(big)}px var(--fontr);fill:var(--ink);letter-spacing:-.6px">${esc(big)}</text>${unit?`<text x="65" y="88" text-anchor="middle" style="font:600 12px var(--font);fill:var(--mut)">${esc(unit)}</text>`:''}</svg>`}
 function gauge(v,max,color,tgt){const W=240,H=140,cx=120,cy=124,r=100;const a=x=>Math.PI*(1-clamp(x/max,0,1));const P=x=>[cx+r*Math.cos(a(x)),cy-r*Math.sin(a(x))];
  const arc=(x0,x1,col,w)=>{const [sx,sy]=P(x0),[ex,ey]=P(x1);return `<path d="M${sx},${sy} A${r},${r} 0 0 1 ${ex},${ey}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`};
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:300px;display:block;margin:0 auto">${arc(0,max,'var(--card2)',16)}${tgt?arc(tgt[0],tgt[1],'rgba(59,130,246,.28)',16):''}${fin(v)&&v>0?arc(0,v,color,16):''}<text x="${cx}" y="${cy-18}" text-anchor="middle" style="font:800 46px var(--fontr);fill:var(--ink);letter-spacing:-2px">${fin(v)?v.toFixed(1):'—'}</text><text x="${cx}" y="${cy+4}" text-anchor="middle" style="font:600 13px var(--font);fill:var(--mut)">of 21</text></svg>`}
@@ -591,7 +617,7 @@ function hypnogram(W,H,sl){const L=48,R=8,T=8,B=22;const lv={0:0,3:1,1:2,2:3};co
  o+=timeAxis(W,H,L,R,sl.startMs,sl.endMs,W<420?3:4);return o}
 function hbarRow(lab,frac,txt,color){return `<div class="hbar"><span>${esc(lab)}</span><div class="tr"><i style="width:${clamp(frac,0,1)*100}%;background:${color}"></i></div><b>${esc(txt)}</b></div>`}
 /* ================= TODAY ================= */
-function drvRow(lab,val,pts,sub){const w=clamp(Math.abs(pts)/20,0,1)*50;const c=pts>=0?'var(--g)':'var(--r)';return `<div class="drv"><span>${lab}<br><span class="small mut">${esc(sub)}</span></span><div class="bar"><i style="background:${c};${pts>=0?'left:50%':'right:50%'};width:${w}%"></i></div><b class="${pts>=.5?'up':pts<=-.5?'dn':'mut'}">${pts>0?'+':''}${Math.round(pts)}</b></div>`}
+function drvRow(lab,val,pts,sub){const w=clamp(Math.abs(pts)/20,0,1)*50;const c=pts>=0?'var(--g)':'var(--r)';return `<div class="why"><div class="wl"><span>${lab}</span><small class="mut">${esc(sub)}</small><b class="${pts>=.5?'up':pts<=-.5?'dn':'mut'}">${pts>0?'+':''}${Math.round(pts)||0}</b></div><div class="bar"><i style="background:${c};${pts>=0?'left:50%':'right:50%'};width:${w}%"></i></div></div>`}
 function renderHome(){const v=$('#v-home');const k=sel,d=S.days[k]||{},sl=sleepAnalysis(k);const has=Object.keys(d).length||S.intraday[k]||S.glucose[k];
  if(!has){v.innerHTML=`<div class="card empty"><p style="font-size:17px;color:var(--ink);font-weight:700;margin:0 0 6px">No data for ${esc(dayLabel(k))} yet</p>${NATIVE?'Keep your strap on and close to your phone. PULSE syncs by itself every 15 minutes.':'Import your WHOOP export or a backup in Settings → Data.'}<div style="margin-top:14px"><button class="btn ghost" data-go="data">Open data &amp; devices</button></div></div>`;return}
  const r=d.rec,g=guidance(k);
@@ -599,18 +625,18 @@ function renderHome(){const v=$('#v-home');const k=sel,d=S.days[k]||{},sl=sleepA
   <button class="ring" data-go="home">${ring((r||0)/100,recColor(r),fin(r)?Math.round(r)+'%':'—','')}<div class="lab">Recovery</div></button>
   <button class="ring" data-go="sleep">${ring((d.sp||0)/100,'var(--s)',fin(d.asl)?hmShort(d.asl):'—',fin(d.sp)?d.sp+'% of need':'')}<div class="lab">Sleep</div></button>
   <button class="ring" data-go="strain">${ring((d.str||0)/21,'var(--b)',fin(d.str)?d.str.toFixed(1):'—',g.tgt?`goal ${g.tgt[0]}–${g.tgt[1]}`:'')}<div class="lab">Strain</div></button></div>
-  <p style="margin:14px 0 0;font-size:15px">${d.inProg?'<b style="color:var(--s)">Sleeping.</b> Your recovery appears when you wake up.':fin(r)?(r>=67?'<b class="up">Green.</b> Your body is ready to push today.':r>=34?'<b class="warn">Yellow.</b> Train, but keep it controlled.':'<b class="dn">Red.</b> Recovery comes first today.'):'Recovery appears once PULSE has 5 nights of your data.'}${g.bed!=null?` Go to bed by <b>${clockTxt(g.bed)}</b> tonight for ${hm(g.need*60)} of sleep.`:''}</p>
+  <p style="margin:14px 0 0;font-size:15px">${d.inProg?'<b style="color:var(--s)">Sleeping.</b> Your recovery appears when you wake up.':fin(r)?(r>=67?'<b class="up">Green.</b> Your body is ready to push today.':r>=34?'<b class="warn">Yellow.</b> Train, but keep it controlled.':'<b class="dn">Red.</b> Recovery comes first today.'):'Recovery appears once PULSE has 5 nights of your data.'}${k===latestDay()?(p=>` Go to bed by <b>${hhmm(p.bed)}</b> tonight for ${hm(p.need)} of sleep.`)(sleepPlan()):''}</p>
   ${d.est?`<p class="small dim" style="margin:6px 0 0">PULSE scores from your strap${S.cfg.model?`, tuned on ${S.cfg.model.n} of your WHOOP days`:''}.</p>`:''}</div>`;
- for(const s of signals(k))h+=`<div class="alert" style="background:${s.lvl==='good'?'rgba(22,199,132,.12)':'rgba(245,184,28,.12)'}"><span style="font-weight:800;color:${s.lvl==='good'?'var(--g)':'var(--y)'}">${s.lvl==='good'?'▲':'!'}</span><div><b>${esc(s.t)}</b><span class="mut">${esc(s.d)}</span></div></div>`;
+ for(const s of signals(k))h+=`<div class="alert" style="background:${s.lvl==='good'?'rgba(22,199,132,.12)':'rgba(245,184,28,.12)'}"><span style="font-weight:800;color:${s.lvl==='good'?'var(--g)':'var(--y)'}">${glyph(s.lvl==='good'?'up':'alert')}</span><div><b>${esc(s.t)}</b><span class="mut">${esc(s.d)}</span></div></div>`;
  if(d.drv){const b=(f)=>{const v=[];for(let i=1;i<=30;i++){const x=OUT[f].g(addDays(k,-i));if(fin(x))v.push(x)}return mean(v)};
-  h+=`<div class="card"><div class="ch"><h3>Why ${fin(r)?Math.round(r)+'%':''}</h3><span class="mut small">vs your last 30 days</span></div>
+  h+=`<div class="card" id="whyCard"><div class="ch"><h3>Why ${fin(r)?Math.round(r)+'%':''}</h3><span class="mut small">vs your last 30 days</span></div>
   ${drvRow('HRV',d.shrv??d.hrv,d.drv.h,`${fmt(d.shrv??d.hrv)} ms · usual ${fmt(b('hrv'))}`)}${drvRow('Resting HR',d.srhr??d.rhr,d.drv.r,`${fmt(d.srhr??d.rhr)} bpm · usual ${fmt(b('rhr'))}`)}
   ${drvRow('Sleep',d.sp,d.drv.s,`${fmt(d.sp)}% of need`)}${d.drv.t?drvRow('Skin temp',d.tdev,d.drv.t,`${d.tdev>0?'+':''}${fmt(d.tdev,1)} °C`):''}</div>`}
  const iz=S.intraday[k];
  if(iz?.hr?.some(x=>x>0))h+=`<div class="card"><div class="ch"><h3>Heart rate</h3><span class="mut small">${fmt(Math.min(...iz.hr.filter(x=>x>0)))}–${fmt(Math.max(...iz.hr))} bpm</span></div><div class="fig" id="homeHR"></div><div class="row small mut" style="margin-top:6px"><span><b style="color:var(--s)">■</b> sleep</span><span><b style="color:var(--b)">■</b> workout</span><span><b style="color:var(--caf)">●</b> your logs</span></div></div>`;
  const gs=S.glucose[k];if(gs)h+=`<button class="card" data-go="glucose" style="width:100%;border:0;text-align:left;color:inherit"><div class="ch"><h3>Glucose</h3><span class="pill">${Math.round(gs.tir)}% in range</span></div><div class="fig xs" id="homeG"></div><div class="row small mut" style="margin-top:6px;justify-content:space-between"><span>avg ${gFmt(gs.mean)} ${gUnit()}</span><span>night ${gFmt(gs.night)}</span></div></button>`;
- const top=insights().filter(x=>x.sig.length).slice(0,2);
- for(const x of top){const s=insightSentence(x);h+=`<button class="ins" data-go="insights" style="width:100%;border:0;text-align:left;color:inherit"><div class="hd"><div class="ic" style="background:${x.c}22;color:${x.c}">${esc(x.ic)}</div><div><span class="small mut">Insight</span><h3>${esc(x.t)}</h3><p>${esc(s.text)} (${s.s.nE} nights).</p></div></div></button>`}
+ const top=insights().filter(x=>x.sig.length).slice(0,1);
+ for(const x of top){const s=insightSentence(x);h+=`<button class="ins" data-go="insights" style="width:100%;border:0;text-align:left;color:inherit"><div class="hd"><div class="ic" style="background:${x.c}2e;color:color-mix(in srgb,${x.c} 60%,#fff)">${habIcon(x.id,x.ic)}</div><div><span class="small mut">Insight</span><h3>${esc(x.t)}</h3><p>${esc(s.text)} (${s.s.nE} nights).</p></div></div></button>`}
  h+=`<div class="card"><div class="ch"><h3>Timeline</h3><button class="pill" data-act="log" style="border:0">+ Log</button></div><ul class="tl" id="tl">${timeline(k)}</ul></div>`;
  v.innerHTML=h;
  if(iz?.hr?.some(x=>x>0))draw('homeHR',(W,H)=>dayHR(W,H,k));
@@ -648,7 +674,7 @@ function renderSleep(){const v=$('#v-sleep');const k=sel,d=S.days[k]||{};let sl=
   const rmS=sl.rm.map((_,i)=>{const w=sl.rm.slice(Math.max(0,i-10),i+11).filter(z=>z>0);return w.length>=4?median(w):null});const rv=rmS.filter(fin);const y2=sc(0,Math.max(40,...rv)*1.1,H-B,T);
   return axisY(W,L,R,y,lo,hi,t=>t,3)+`<path d="${pathOf(sl.hr.map((h,i)=>h>0?[x(i),y(h)]:null))}" fill="none" stroke="var(--r)" stroke-width="1.6"/>`+`<path d="${pathOf(rmS.map((r,i)=>fin(r)?[x(i),y2(r)]:null))}" fill="none" stroke="var(--g)" stroke-width="2"/>`+timeAxis(W,H,L,R,sl.startMs,sl.endMs,W<420?3:4)})}
  drawSleepHistory()}
-function sleepHistory(){return `<div class="card"><div class="ch"><h3>Last 14 nights</h3><span class="small mut">bar = sleep · line = need</span></div><div class="fig" id="sleepBars"></div></div><div class="card"><div class="ch"><h3>Bedtime and wake</h3><span class="small mut">steady band = steady body clock</span></div><div class="fig" id="clockBars"></div></div>`}
+function sleepHistory(){return `<div class="card"><div class="ch"><h3>Last 14 nights</h3><span class="small mut">bar = sleep · line = need</span></div><div class="fig" id="sleepBars"></div></div><div class="card"><div class="ch"><h3>Bedtime and wake</h3><span class="small mut">straight = steady</span></div><div class="fig" id="clockBars"></div></div>`}
 function drawSleepHistory(){const ks=[...Array(14)].map((_,i)=>addDays(sel,i-13));
  draw('sleepBars',(W,H)=>{const L=30,R=8,T=10,B=22;const hi=Math.max(9*60,...ks.map(k=>(S.days[k]?.asl||0)+(S.days[k]?.awk||0)));const y=sc(0,hi,H-B,T);const bw=(W-L-R)/14;let o=ticks(0,hi/60,3).map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t*60)}" y2="${y(t*60)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t*60)+4}" text-anchor="end">${t}h</text>`).join('');
   ks.forEach((k,i)=>{const d=S.days[k];if(!d||!fin(d.asl))return;let top=H-B;const segs=fin(d.dp)?[[d.dp,'var(--deep)'],[d.rem,'var(--rem)'],[d.lt??(d.asl-(d.dp||0)-(d.rem||0)),'var(--light)'],[d.awk,'var(--awake)']]:[[d.asl,'var(--s)'],[d.awk,'var(--awake)']];
@@ -663,7 +689,7 @@ function drawSleepHistory(){const ks=[...Array(14)].map((_,i)=>addDays(sel,i-13)
 function renderStrain(){const v=$('#v-strain');const k=sel,d=S.days[k]||{},g=guidance(k);const iz=S.intraday[k];const wos=S.workouts.filter(w=>w.d===k).sort((a,b)=>a.t-b.t);
  let h=`<div class="card" style="text-align:center">${gauge(d.str,21,'var(--b)',g.tgt)}${strainBand(d.str)?`<p style="margin:2px 0 0;font-weight:700;color:${strainBand(d.str)[1]}">${strainBand(d.str)[0]}</p>`:''}<p style="margin:6px 0 0;font-size:15px">${g.tgt?`Your recovery suggests strain <b>${g.tgt[0]}–${g.tgt[1]}</b> today.`:'Strain is your heart\'s total load for the day, from 0 to 21. Light under 10, moderate 10–13, high 14–17, all out 18–21. Each point is harder to earn than the last.'}</p>${d.est?'<p class="small dim" style="margin:4px 0 0">Calculated by PULSE from your heart rate.</p>':''}</div>`;
  if(iz?.hr){const z=zonesOf(iz.hr,restHR(k),maxHR());const zt=z.reduce((a,b)=>a+b,0);const cols=['#60a5fa','#22c55e','#eab308','#f97316','#ef4444'];const mx=Math.max(1,...z);
-  h+=`<div class="card"><div class="ch"><h3>Heart rate zones</h3><span class="small mut">${hmShort(zt)} above 50% effort</span></div>${z.map((m,i)=>hbarRow('Zone '+(i+1),m/mx,hmShort(m),cols[i])).join('')}<p class="small dim" style="margin:6px 0 0">Zones use your max HR ${maxHR()} and resting HR ${restHR(k)}. Change max HR in Settings.</p></div>`}
+  h+=`<div class="card"><div class="ch"><h3>Heart rate zones</h3><span class="small mut">${hmShort(zt)} above 50% effort</span></div>${zt>0?z.map((m,i)=>m>0?hbarRow('Zone '+(i+1),m/mx,hmShort(m),cols[i]):'').join(''):'<p class="mut" style="margin:0;font-size:14px">No time in a training zone yet today.</p>'}<p class="small dim" style="margin:6px 0 0">Zones use your max HR ${maxHR()} and resting HR ${restHR(k)}. Change max HR in Settings.</p></div>`}
  h+=`<div class="card"><div class="ch"><h3>Workouts</h3><span class="small mut">${wos.length?'detected from heart rate':'none'}</span></div>${wos.length?wos.map((w,i)=>`<div style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}"><div class="row between"><b>${esc(w.a)}${w.src==='auto'?' <span class="pill">auto</span>':''}</b><span class="mut small">${esc(timeOf(w.t))} · ${hmShort(w.min)}</span></div><div class="row small mut" style="margin-top:4px;gap:14px"><span>Strain <b style="color:var(--ink)">${fmt(w.str,1)}</b></span><span>Avg <b style="color:var(--ink)">${fmt(w.avg)}</b> bpm</span><span>Max <b style="color:var(--ink)">${fmt(w.max)}</b></span>${fin(w.kcal)?`<span>${Math.round(w.kcal)} kcal</span>`:''}</div>${iz?.hr?`<div class="fig xs" id="wo${i}" style="margin-top:6px"></div>`:''}${w.z&&w.z.some(fin)?`<div class="tir" style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px">${w.z.map((p,j)=>`<i style="display:block;width:${p||0}%;background:${['#60a5fa','#22c55e','#eab308','#f97316','#ef4444'][j]}"></i>`).join('')}</div>`:''}</div>`).join(''):'<p class="empty" style="padding:8px">PULSE finds workouts by itself when your heart rate stays high for 10+ minutes. You can also log one with +.</p>'}</div>`;
  h+=`<div class="card"><div class="ch"><h3>Strain vs recovery</h3><span class="small mut">bars strain · line recovery</span></div><div class="fig" id="strainBars"></div></div>`;
  const st=S.steps[k];if(fin(st))h+=`<div class="card"><div class="ch"><h3>Steps</h3><b>${Math.round(st).toLocaleString()}</b></div><div class="fig sm" id="stepBars"></div></div>`;
@@ -675,12 +701,12 @@ function renderStrain(){const v=$('#v-strain');const k=sel,d=S.days[k]||{},g=gui
 /* ================= GLUCOSE ================= */
 let healthStatus=null,inboxStatus=null;
 function healthCard(){if(!NATIVE)return `<div class="card"><h3>Connect your Dexcom</h3><p class="mut small" style="margin:6px 0 0">Glucose comes from Apple Health through the PULSE iPhone app. Here you can drop a Dexcom Clarity CSV in Settings → Data.</p></div>`;
- const s=healthStatus||{},ib=inboxStatus||{};const fmt=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const s=healthStatus||{},ib=inboxStatus||{};const fmt=dateTimeOf;
  const direct=s.total>0,viaFile=ib.total>0;
  const state=viaFile?`Shortcut feed on. ${ib.total.toLocaleString()} readings received, newest ${fmt(ib.newest)}.`:direct?`Connected. ${s.total.toLocaleString()} readings received${s.newest?`, newest ${fmt(s.newest)}`:''}.`:!s.available?'Apple Health is not available on this device.':s.error?'Apple Health refused PULSE: '+s.error:!s.asked?'Not connected yet.':'Connected, but Apple Health gave PULSE no glucose readings.';
  const blocked=!direct&&!viaFile;
  return `<div class="card"><div class="ch"><h3>Dexcom glucose</h3><span class="pill">${direct||viaFile?'On':'Setup'}</span></div><p style="margin:0 0 10px;font-size:14px">${esc(state)}</p>
-  ${blocked?`<p class="small" style="margin:0 0 8px"><b>If no Health permission box ever appeared</b>, iOS is not giving this sideloaded app access to Health (common with a free Apple ID). Use the Shortcut feed instead. It needs no permission from PULSE:</p>
+  ${blocked?`<div class="row"><button class="btn" data-act="hk">Connect Apple Health</button></div><details style="margin-top:12px"><summary>No permission box appeared? Use a Shortcut instead</summary><p class="small" style="margin:10px 0 8px"><b>If no Health permission box ever appeared</b>, iOS is not giving this sideloaded app access to Health (common with a free Apple ID). Use the Shortcut feed instead. It needs no permission from PULSE:</p>
   <ol class="small mut" style="margin:0 0 12px;padding-left:1.2em">
   <li>Dexcom ONE+ app → Connections → Apple Health → on.</li>
   <li>Shortcuts app → <b>Automation</b> → + → <b>Time of Day</b> (repeat daily, run immediately). Make 3–4 of them, e.g. 7:00, 13:00, 19:00, 23:00.</li>
@@ -689,7 +715,7 @@ function healthCard(){if(!NATIVE)return `<div class="card"><h3>Connect your Dexc
   <li>After the loop: <b>Combine Text</b> (Repeat Results, New Lines).</li>
   <li>Then <b>Save File</b>: Ask Where to Save OFF, destination <b>On My iPhone → PULSE → Glucose</b>, name <b>glucose.txt</b>, Overwrite ON.</li>
   <li>Open PULSE. It picks the file up on every open and in the background.</li></ol>
-  <div class="row"><button class="btn" data-act="openShortcuts">Open Shortcuts</button><button class="btn ghost" data-act="hk">Try Apple Health again</button></div>
+  <div class="row"><button class="btn ghost" data-act="openShortcuts">Open Shortcuts</button></div></details>
   <p class="small mut" style="margin:10px 0 0">Or import a Dexcom Clarity CSV in Settings → Data & devices.</p>`
   :`<div class="row"><button class="btn ghost" data-act="hk">Refresh</button><button class="btn ghost" data-act="openShortcuts">Shortcuts</button></div>`}</div>`}
 function renderGlucose(){const v=$('#v-glucose');const k=sel;const gs=S.glucose[k],c=S.gcurve[k];const any=Object.keys(S.glucose).length;
@@ -716,10 +742,10 @@ function renderGlucose(){const v=$('#v-glucose');const k=sel;const gs=S.glucose[
 function renderInsights(){const v=$('#v-insights');const L=insights();const sig=L.filter(x=>x.sig.length),wait=L.filter(x=>!x.sig.length);
  let h=`<p class="mut" style="margin:0 0 12px;font-size:15px">PULSE only tests links that have a real reason behind them: late nights, caffeine timing, late workouts, late meals, short sleep, night glucose, stressful days, heavy lifting, night lows and training before lows. Each one is compared with your own normal days.</p>`;
  if(!sig.length)h+=`<div class="card empty">No clear patterns yet. Keep wearing the strap and log caffeine and meals with +. Most insights need about 5 nights with and 5 without.</div>`;
- sig.forEach((x,i)=>{const s=insightSentence(x);const top=x.sig.slice(0,2);
-  h+=`<div class="ins"><div class="hd"><div class="ic" style="background:${x.c}22;color:${x.c}">${esc(x.ic)}</div><div style="flex:1"><div class="row between"><h3>${esc(x.t)}</h3><span class="pill" style="color:${conf(s.s.t)===2?'var(--g)':'var(--y)'}">${conf(s.s.t)===2?'Clear':'Likely'}</span></div><p>${esc(x.lab)} · ${s.s.nE} nights</p></div></div>
+ sig.forEach((x,i)=>{const s=insightSentence(x);const top=x.sig.slice(1,3);/* the first result is the headline */
+  h+=`<div class="ins"><div class="hd"><div class="ic" style="background:${x.c}2e;color:color-mix(in srgb,${x.c} 60%,#fff)">${habIcon(x.id,x.ic)}</div><div style="flex:1"><div class="row between"><h3>${esc(x.t)}</h3><span class="pill" style="color:${conf(s.s.t)===2?'var(--g)':'var(--y)'}">${conf(s.s.t)===2?'Clear':'Likely'}</span></div><p>${esc(x.lab)} · ${s.s.nE} nights</p></div></div>
   <div class="eff ${s.good?'up':'dn'}">${esc(s.text.charAt(0).toUpperCase()+s.text.slice(1))}</div>
-  <div class="cmp">${top.map(t=>`<div><b class="${((t.eff>0)===!!OUT[t.f].up)?'up':'dn'}">${esc(effTxt(t.f,t.eff))}</b><span>${OUT[t.f].n}</span></div>`).join('')}</div>
+  <div class="cmp"${top.length?'':' hidden'}>${top.map(t=>`<div><b class="${((t.eff>0)===!!OUT[t.f].up)?'up':'dn'}">${esc(effTxt(t.f,t.eff))}</b><span>${OUT[t.f].n}</span></div>`).join('')}</div>
   ${x.dose?`<div style="margin-top:12px"><p class="small mut" style="margin:0 0 4px">${OUT[x.dose? (HYP.find(h=>h.id===x.id)?.dose.f):'rec'].n} change by amount</p>${x.dose.map(r=>{const w=fin(r.v)?Math.min(1,Math.abs(r.v)/15)*50:0;return `<div class="drv" style="grid-template-columns:7em minmax(0,1fr) 3.6em"><span class="small">${esc(r.lab)}</span><div class="bar">${fin(r.v)?`<i style="background:${r.v>=0?'var(--g)':'var(--r)'};${r.v>=0?'left:50%':'right:50%'};width:${w}%"></i>`:''}</div><b class="small">${fin(r.v)?(r.v>0?'+':'')+r.v.toFixed(0):r.n+'×'}</b></div>`}).join('')}</div>`:''}
   <p style="margin:10px 0 0;font-size:13px" class="dim">${esc(x.why)}</p></div>`});
  if(wait.length)h+=`<div class="card"><div class="ch"><h3>Still learning</h3><span class="small mut">nights so far</span></div>${wait.slice(0,12).map(x=>{const n=x.nE;return `<div style="margin:10px 0"><div class="row between small"><span><b style="color:${x.c}">●</b> ${esc(x.t)}</span><span class="mut">${n>=5?'no clear effect yet':n+' of 5'}</span></div><div class="prog"><i style="width:${Math.min(100,n/5*100)}%;background:${x.c}"></i></div></div>`}).join('')}</div>`;
@@ -736,7 +762,7 @@ function renderSheet(){const s=sheetState,b=$('#sheetBody');const t=sheetTime();
  if(s.step==='pick'){const rec=recentLogs();
   b.innerHTML=`<div class="row between" style="margin-bottom:12px"><h3 style="font-size:20px">Log</h3><button class="ib" data-sheet="close" aria-label="Close">✕</button></div>
   ${rec.length?`<p class="small mut" style="margin:0 0 6px">Again</p><div class="chips" style="margin-bottom:12px">${rec.map((l,i)=>`<button class="chip" data-again="${i}">${esc(logLabel(l))}</button>`).join('')}</div>`:''}
-  <div class="tiles">${HAB.map(hb=>`<button class="tile" data-hab="${hb.k}"><span class="dot" style="background:${hb.c}">${esc(hb.ic)}</span>${esc(hb.n)}</button>`).join('')}</div>
+  <div class="tiles">${HAB.map(hb=>`<button class="tile" data-hab="${hb.k}"><span class="dot" style="background:${hb.c}">${habIcon(hb.k,hb.ic)}</span>${esc(hb.n)}</button>`).join('')}</div>
   <form id="customLog" class="row" style="margin-top:12px"><input type="text" id="customName" placeholder="Something else…" style="flex:1" autocomplete="off"><button class="btn ghost">Add</button></form>${timeRow}`;return}
  const hb=habit(s.k);let body='';
  if(hb.kind==='caf')body=`<div class="opts">${CAF.map(c=>`<button class="opt" data-src="${c.id}" aria-pressed="${s.src===c.id}">${esc(c.n)}<small>${c.mg} mg per ${esc(c.u)}</small></button>`).join('')}</div>
@@ -781,14 +807,14 @@ function renderTrends(){const m=TM.find(x=>x[0]===trendM);const get=k=>trendM===
 const live={hr:[],rr:[],rec:null,on:false,dev:null};
 function rmssd(rr){const v=rr.filter(x=>x>300&&x<2000);if(v.length<5)return null;let s=0,n=0;for(let i=1;i<v.length;i++){const d=v[i]-v[i-1];if(Math.abs(d)<200){s+=d*d;n++}}return n?Math.sqrt(s/n):null}
 function renderLive(){const z=live.hr.length?live.hr[live.hr.length-1][1]:null;
- $('#v-live').innerHTML=`<div class="card" style="text-align:center"><p class="small mut" id="liveState" style="margin:0">${live.on?'Live':'Not connected'}</p><div id="liveBpm" class="num" style="font-size:96px;font-weight:800;letter-spacing:-4px;line-height:1">${z??'--'}</div><p class="mut" style="margin:0">beats per minute</p>
+ $('#v-live').innerHTML=`<div class="card" style="text-align:center"><p class="small mut" id="liveState" style="margin:0">${live.on?'Live':'Not connected'}</p><div id="liveBpm" class="num" style="font-size:96px;font-weight:800;letter-spacing:-4px;line-height:1${z==null?';color:var(--dim);opacity:.5':''}">${z??'0'}</div><p class="mut" style="margin:0">beats per minute</p>
  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="liveBtn">${live.on?'Stop':'Start live'}</button><button class="btn ghost" id="liveRec" ${live.on?'':'disabled'}>${live.rec?'Stop & save':'Record session'}</button></div></div>
- <div class="card"><div class="ch"><h3>Last 2 minutes</h3><span class="small mut" id="liveRm">HRV --</span></div><div class="fig" id="liveFig"></div></div>
- <div class="card"><h3>Sessions</h3>${S.sessions.length?`<table style="margin-top:8px"><tr><th>Started</th><th class="n">Min</th><th class="n">Avg</th><th class="n">Max</th></tr>${S.sessions.slice(0,10).map(s=>`<tr><td>${esc(new Date(s.start).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td class="n">${Math.round((s.end-s.start)/60000)}</td><td class="n">${s.avg}</td><td class="n">${s.max}</td></tr>`).join('')}</table>`:'<p class="empty">Record a study block or breathing session to see it here.</p>'}</div>`;
+ <div class="card"><div class="ch"><h3>Last 2 minutes</h3><span class="small mut" id="liveRm"></span></div><div class="fig" id="liveFig"></div></div>
+ <div class="card"><h3>Sessions</h3>${S.sessions.length?`<table style="margin-top:8px"><tr><th>Started</th><th class="n">Min</th><th class="n">Avg</th><th class="n">Max</th></tr>${S.sessions.slice(0,10).map(s=>`<tr><td>${esc(dateTimeOf(s.start))}</td><td class="n">${Math.round((s.end-s.start)/60000)}</td><td class="n">${s.avg}</td><td class="n">${s.max}</td></tr>`).join('')}</table>`:'<p class="empty">Record a study block or breathing session to see it here.</p>'}</div>`;
  drawLive()}
 function drawLive(){if(!$('#liveFig'))return;draw('liveFig',(W,H)=>{const P=live.hr;if(P.length<2)return `<text x="${W/2}" y="${H/2}" text-anchor="middle">Waiting for heartbeats…</text>`;const now=Date.now(),vs=P.map(p=>p[1]);const lo=Math.min(...vs)-5,hi=Math.max(...vs)+5;const x=sc(now-120000,now,30,W-6),y=sc(lo,hi,H-20,10);return axisY(W,30,6,y,lo,hi,t=>t,3)+`<path d="${pathOf(P.map(p=>[x(p[0]),y(p[1])]))}" fill="none" stroke="var(--r)" stroke-width="2.4"/>`})}
 function liveSample(bpm,rr){const now=Date.now();live.hr.push([now,bpm]);live.hr=live.hr.filter(p=>p[0]>now-120000);live.rr.push(...rr);live.rr=live.rr.slice(-60);if(live.rec){live.rec.hr.push(bpm);live.rec.rr.push(...rr)}
- if($('#liveBpm')){$('#liveBpm').textContent=bpm;const r=rmssd(live.rr);$('#liveRm').textContent='HRV '+(r?Math.round(r)+' ms':'--');drawLive()}}
+ if($('#liveBpm')){$('#liveBpm').textContent=bpm;$('#liveBpm').style.color=$('#liveBpm').style.opacity='';const r=rmssd(live.rr);$('#liveRm').textContent='HRV '+(r?Math.round(r)+' ms':'--');drawLive()}}
 function stopRec(){const r=live.rec;live.rec=null;if(!r||r.hr.length<20)return;leaveDemo();S.sessions.unshift({id:'s'+r.start,start:r.start,end:Date.now(),avg:Math.round(mean(r.hr)),max:Math.max(...r.hr),rm:rmssd(r.rr)?Math.round(rmssd(r.rr)):null,hr:r.hr});save()}
 async function liveToggle(){if(NATIVE){live.on=!live.on;post({type:'live',on:live.on});if(!live.on&&live.rec)stopRec();renderLive();return}
  if(live.on&&live.dev){live.dev.gatt.disconnect();live.on=false;renderLive();return}
@@ -811,11 +837,11 @@ let strapStatus=null,hubInfo={url:'',code:''},hubMsg='';
 function renderData(){const s=strapStatus||{};let h='';
  if(NATIVE){const lab={off:'Off',scanning:'Searching',connecting:'Connecting',connected:'Connected',syncing:'Syncing',idle:'Connected'}[s.state]||'…';
   h+=`<div class="card"><div class="ch"><h3>Your strap</h3><span class="pill" style="color:${['idle','connected','syncing'].includes(s.state)?'var(--g)':'var(--y)'}">${lab}</span></div>
-  <p class="small mut" style="margin:0">${esc([s.name,s.gen,s.battery!=null?'battery '+s.battery+'%':null].filter(Boolean).join(' · '))}</p><p style="font-size:14px;margin:6px 0 0">${esc(s.message||'')}${s.lastSync?` Last sync ${esc(new Date(s.lastSync).toLocaleString(undefined,{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}))}.`:''}</p>
+  <p class="small mut" style="margin:0">${esc([s.name,s.gen,s.battery!=null?'battery '+s.battery+'%':null].filter(Boolean).join(' · '))}</p><p style="font-size:14px;margin:6px 0 0">${esc(s.message||'')}${s.lastSync?` Last sync ${esc(dateTimeOf(s.lastSync))}.`:''}</p>
   <div class="row" style="margin-top:12px"><button class="btn" data-act="sync">Sync now</button><button class="btn ghost" data-act="pair">Pair a strap</button></div>
   ${s.firstError?`<div class="card" style="margin:12px 0 0;border:1px solid var(--y)"><b>The strap refused PULSE</b><p class="small" style="margin:6px 0">${esc(s.firstError)}</p><p class="small mut" style="margin:0">WHOOP 5.0 / MG only talks to a phone it is securely paired with. 1) iPhone Settings → Bluetooth → ⓘ next to the WHOOP → Forget This Device. 2) Close the WHOOP app everywhere (also on other phones or iPads). 3) Tap the strap firmly on the sensor, again and again, until the lights flash blue. 4) Tap Pair a strap here and accept the iPhone pairing request. PULSE retries by itself for about 5 minutes.</p></div>`:''}<details style="margin-top:12px"><summary>Advanced</summary><pre class="small mut" style="white-space:pre-wrap;margin:6px 0">${esc(s.diag||'')}</pre><p class="small mut">Last sync: ${s.readings??0} readings, ${s.bursts??0} bursts, ${s.badCRC??0} bad checksums. Record types ${esc(s.kinds||'none')}.</p><div class="row"><button class="btn" data-act="rebuildStrap">Rebuild days from saved strap logs</button><button class="btn ghost" data-act="resend">Re-load strap days</button><button class="btn ghost" data-act="reanalyze">Recalculate scores</button></div><button class="btn wide" data-act="shareRaw" style="margin-top:8px">Share debug log</button><p class="small mut">Send this file to Claude if sync shows no readings.</p></details></div>`;
   h+=healthCard();
-  h+=`<div class="card"><h3>Sync to your PC</h3><p class="small mut" style="margin:6px 0 10px">Run PULSE Hub on your PC and enter the address and code it shows.</p><input type="text" id="hubUrl" placeholder="http://192.168.1.20:8765" value="${esc(hubInfo.url)}" autocapitalize="off" autocorrect="off"><div class="row" style="margin-top:8px"><input type="text" id="hubCode" placeholder="Code" value="${esc(hubInfo.code)}" style="flex:1" inputmode="numeric"><button class="btn" data-act="hub">Save &amp; send</button></div><p class="small" style="margin:8px 0 0">${esc(hubMsg)}</p></div>`}
+  h+=`<div class="card"><h3>Sync to your PC</h3><p class="small mut" style="margin:6px 0 10px">Open PULSE Hub on your PC. Point the iPhone Camera at its QR code, or type the address and code here.</p><input type="text" id="hubUrl" placeholder="http://192.168.1.20:8765" value="${esc(hubInfo.url)}" autocapitalize="off" autocorrect="off"><div class="row" style="margin-top:8px"><input type="text" id="hubCode" placeholder="Code" value="${esc(hubInfo.code)}" style="flex:1" inputmode="numeric"><button class="btn" data-act="hub">Save &amp; send</button></div><p class="small" style="margin:8px 0 0">${esc(hubMsg)}</p></div>`}
  h+=`<div class="card"><h3>Import</h3><p class="small mut" style="margin:6px 0 10px">WHOOP data export (.zip), Dexcom Clarity CSV, or a PULSE backup. Your WHOOP history also tunes PULSE's recovery score to yours.</p><label class="btn ghost wide" style="display:block;text-align:center"><input type="file" id="fileIn" multiple accept=".zip,.csv,.json,.pdf" hidden>Choose files</label><p class="small" id="impMsg" style="margin:8px 0 0"></p></div>`;
  h+=`<div class="card"><h3>Settings</h3><div class="stat-grid" style="margin-top:10px"><label class="small mut">Age<input type="number" id="setAge" value="${S.cfg.age??''}" inputmode="numeric"></label><label class="small mut">Max heart rate<input type="number" id="setMax" value="${S.cfg.max??''}" placeholder="${maxHR()}" inputmode="numeric"></label></div>
   <p class="small mut" style="margin:12px 0 6px">Glucose unit</p><div class="seg">${[['mg','mg/dL'],['mmol','mmol/L']].map(([u,l])=>`<button data-unit="${u}" aria-pressed="${(S.cfg.gunit||'mg')===u}">${l}</button>`).join('')}</div>
@@ -833,7 +859,7 @@ async function wipe(){if(Date.now()-wipeArm>4000){wipeArm=Date.now();$('#bkMsg')
  for(const k of Object.keys(docsFromState())){await IDB.del(k);if(CDB)try{await CDB.doc(k).delete()}catch(e){}}const cfg=S.cfg;S=blank();S.cfg=cfg;if(NATIVE)post({type:'save',json:nativeState()});lastSaved={};$('#bkMsg').textContent='Erased.';render()}
 
 /* ================= navigation ================= */
-const TABS=['home','sleep','strain','glucose','insights'],SUBS={more:'Settings',trends:'Trends',live:'Live heart rate',coach:'AI coach',data:'Data & devices',plan:'Sleep planner & alarm',stress:'Stress'};
+const TABS=['home','sleep','strain','glucose','insights'],SUBS={more:'Settings',trends:'Trends',live:'Live heart rate',coach:'AI coach',data:'Data & devices',plan:'Sleep planner',stress:'Stress'};
 let view='home';
 function go(v){if(!TABS.includes(v)&&!SUBS[v])v='home';view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);render()}
 function render(){const tab=TABS.includes(view);$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));$$('#tabs button').forEach(b=>{if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -882,7 +908,8 @@ function planDefaults(){const P=S.cfg.plan||={};const g=guidance(latestDay());if
  for(const [k,v] of Object.entries({wmode:'smart',wwin:30,strap:true,alarm:true,wind:true,bedRem:true,cafRem:true,windMin:45,snooze:true,days:[0,1,2,3,4,5,6],mode:'need'}))if(P[k]==null)P[k]=v;return P}
 function sleepPlan(){const P=planDefaults();const k=latestDay(),d=S.days[k]||{};
  const effs=dayKeys().slice(-14).map(x=>S.days[x]?.eff).filter(fin);const eff=effs.length?median(effs)/100:.88;
- const need=(d.need||460)+Math.min(60,(d.debt||0)*.5);const inBed=need/Math.max(.75,Math.min(.97,eff));
+ /* before noon, with no finished night yet, "tonight" is the night that ends today */
+ const tgt=k===today()&&(!fin(d.asl)||d.inProg)&&new Date().getHours()<12?k:addDays(k,1);const N=sleepNeed(tgt),need=N.need;const inBed=need/Math.max(.75,Math.min(.97,eff));
  const wake=toH(P.wake)??7;const bed=wake-inBed/60;const wind=bed-P.windMin/60;
  const now=new Date();const nowH=now.getHours()+now.getMinutes()/60;const bedAbs=(()=>{let b=bed;while(b<nowH-6)b+=24;while(b>nowH+18)b-=24;return b})();
  const bedT=new Date(now);bedT.setHours(0,0,0,0);bedT.setTime(bedT.getTime()+bedAbs*3600e3);
@@ -890,7 +917,7 @@ function sleepPlan(){const P=planDefaults();const k=latestDay(),d=S.days[k]||{};
  // last 95 mg coffee so that bedtime caffeine stays under 50 mg
  const room=50-cafBed;const cutoff=room<=0?null:new Date(bedT.getTime()-CAF_HALF*Math.log2(95/Math.max(room,1)));
  const cyc=[];for(let c=4;c<=6;c++){const b=wake-(c*90+15)/60;cyc.push({c,bed:hhmm(b),h:c*1.5})}
- return {P,need,inBed,eff,wake,bed,wind,bedT,cafNow,cafBed,cutoff,cyc,debt:d.debt||0,rec:d.rec}}
+ return {P,need,inBed,eff,wake,bed,wind,bedT,cafNow,cafBed,cutoff,cyc,debt:N.debt,strain:N.strain,rec:d.rec}}
 function nextAt(h,dayOff=0){const t=new Date();t.setHours(0,0,0,0);t.setTime(t.getTime()+(dayOff*24+((h%24)+24)%24)*3600e3);return t}
 function schedulePlan(){if(!NATIVE)return;const p=sleepPlan(),P=p.P,items=[];const now=Date.now();
  for(let i=0;i<7;i++){const wakeT=nextAt(p.wake,i);if(wakeT.getTime()<now)continue;if(!P.days.includes(wakeT.getDay()))continue;
@@ -901,23 +928,23 @@ function schedulePlan(){if(!NATIVE)return;const p=sleepPlan(),P=p.P,items=[];con
   if(P.wind&&windT.getTime()>now)items.push({id:'wind'+i,t:windT.getTime(),title:'Wind down',body:`Bed in ${P.windMin} min. Screens down, dim lights, cool room.`});}
  if(P.cafRem&&p.cutoff&&p.cutoff.getTime()>now)items.push({id:'caf',t:p.cutoff.getTime(),title:'☕ Caffeine cutoff',body:'Coffee after this will still be in you at bedtime.'});
  post({type:'schedule',items});if(P.alarm&&P.strap){const al=items.filter(x=>/^alarm\d+$/.test(x.id)).sort((a,b)=>a.t-b.t);const w=al[0];if(w)post({type:'strapAlarm',t:w.t,queue:al.map(x=>x.t),mode:P.wmode||'smart',window:P.wwin||30,need:Math.round(p.need)})}}
-function renderPlan(){const v=$('#v-plan');const p=sleepPlan(),P=p.P;const fmt=d=>d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+function renderPlan(){const v=$('#v-plan');const p=sleepPlan(),P=p.P;const fmt=timeOf;
  const dn=['S','M','T','W','T','F','S'];
  const tl=[['Wind down',hhmm(p.wind),'var(--mut)'],['Bedtime',hhmm(p.bed),'var(--s)'],['Wake',P.wake,'var(--y)']];
  v.innerHTML=`<div class="card"><span class="small mut">Tonight, to wake at ${esc(P.wake)}</span>
  <div class="row between" style="align-items:flex-end;margin-top:4px"><div><div class="big num" style="color:var(--s)">${hhmm(p.bed)}</div><span class="small mut">go to bed</span></div>
- <div style="text-align:right"><div style="font-size:26px;font-weight:800">${Math.floor(p.need/60)}h ${Math.round(p.need%60)}m</div><span class="small mut">sleep need${p.debt>20?` (incl. ${Math.round(Math.min(60,p.debt*.5))}m debt)`:''}</span></div></div>
+ <div style="text-align:right"><div style="font-size:26px;font-weight:800">${Math.floor(p.need/60)}h ${Math.round(p.need%60)}m</div><span class="small mut">sleep need${p.debt+p.strain>=10?` (${[p.strain>=5?Math.round(p.strain)+'m for strain':'',p.debt>=5?Math.round(p.debt)+'m for lost sleep':''].filter(Boolean).join(', ')})`:''}</span></div></div>
  <div class="plan-tl">${tl.map(([n,t,c])=>`<div><i style="background:${c}"></i><b>${t}</b><span class="small mut">${n}</span></div>`).join('')}</div>
  <p class="small mut" style="margin:10px 0 0">In bed ${Math.floor(p.inBed/60)}h ${Math.round(p.inBed%60)}m, because you usually sleep ${Math.round(p.eff*100)}% of the time you are in bed.</p></div>
  <div class="card"><h3>Wake time</h3><div class="row" style="margin-top:10px"><input type="time" id="plWake" value="${esc(P.wake)}"></div>
  <div class="row" style="margin-top:10px;gap:6px">${dn.map((x,i)=>`<button class="chip" data-pday="${i}" aria-pressed="${P.days.includes(i)}">${x}</button>`).join('')}</div>
  <p class="small mut" style="margin:10px 0 0">Or pick a sleep-cycle bedtime: ${p.cyc.map(c=>`<b>${c.bed}</b> (${c.h}h)`).join(' · ')}</p></div>
  <div class="card"><h3>Caffeine</h3><div class="row between" style="margin-top:8px"><div><div style="font-size:24px;font-weight:800">${Math.round(p.cafNow)} mg</div><span class="small mut">in you now</span></div><div style="text-align:right"><div style="font-size:24px;font-weight:800;color:${p.cafBed>50?'var(--r)':'var(--g)'}">${Math.round(p.cafBed)} mg</div><span class="small mut">left at bedtime</span></div></div>
- <p style="margin:10px 0 0;font-size:14px">${p.cutoff?(p.cutoff.getTime()<Date.now()?'<b>Past your cutoff.</b> More coffee today will cut into deep sleep.':`Last coffee by <b>${fmt(p.cutoff)}</b> to be under 50 mg at bedtime.`):'<b>Already over 50 mg for bedtime.</b> Skip more caffeine today.'}</p></div>
- ${wakeCard(p)}<div class="card"><h3>Reminders & alarm</h3>${[['alarm','Wake-up alarm','Alert at your wake time'],['strap','Buzz my strap','Wrist vibration at wake time (WHOOP strap)'],['snooze','Repeat alarm','Again at +2, +4, +6, +9 min'],['wind','Wind-down reminder',`${P.windMin} min before bed`],['bedRem','Bedtime reminder','Lights out time'],['cafRem','Caffeine cutoff','Tells you when to stop coffee']].map(([k,n,d])=>`<label class="row between" style="padding:10px 0;border-top:1px solid var(--line)"><span>${n}<br><small class="mut">${d}</small></span><input type="checkbox" data-pt="${k}" ${P[k]?'checked':''} style="width:24px;height:24px"></label>`).join('')}
+ <p style="margin:10px 0 0;font-size:14px">${p.cutoff?(p.cutoff.getTime()<Date.now()?`<b>Your cutoff was ${fmt(p.cutoff)}.</b> Coffee after that is still in you at bedtime.`:`Last coffee by <b>${fmt(p.cutoff)}</b> to be under 50 mg at bedtime.`):'<b>Already over 50 mg for bedtime.</b> Skip more caffeine today.'}</p></div>
+ ${wakeCard(p)}<div class="card"><h3 style="margin-bottom:10px">Reminders & alarm</h3>${[['alarm','Wake-up alarm','Alert at your wake time'],['strap','Buzz my strap','Wrist vibration at wake time (WHOOP strap)'],['snooze','Repeat alarm','Again at +2, +4, +6, +9 min'],['wind','Wind-down reminder',`${P.windMin} min before bed`],['bedRem','Bedtime reminder','Lights out time'],['cafRem','Caffeine cutoff','Tells you when to stop coffee']].map(([k,n,d])=>`<label class="row between" style="padding:10px 0;border-top:1px solid var(--line)"><span>${n}<br><small class="mut">${d}</small></span><input type="checkbox" data-pt="${k}" ${P[k]?'checked':''} style="width:24px;height:24px"></label>`).join('')}
  <label class="row between" style="padding:10px 0;border-top:1px solid var(--line)"><span>Wind-down length</span><select id="plWind" style="width:110px">${[20,30,45,60,90].map(m=>`<option ${m===P.windMin?'selected':''}>${m}</option>`).join('')}</select></label>
  <p class="small mut" style="margin:6px 0 0">${NATIVE?'The alarm is a loud notification. Keep notifications on for PULSE and the ringer up. For a full-screen alarm, tap below to set it in Clock too.':'Reminders work in the PULSE iPhone app.'}</p>
- ${NATIVE?`<div class="row" style="margin-top:10px"><button class="btn" data-act="planSave">Save & schedule</button><button class="btn ghost" data-act="openClock">Open Clock</button></div>${(()=>{const a=(strapStatus||{}).alarmAt;return `<p style="margin:12px 0 0;font-size:14px">${a&&a>Date.now()?`✅ Strap alarm stored for <b>${new Date(a).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit'})}</b>`:'Strap alarm: none stored yet. Tap Save & schedule while the strap is connected.'}</p>`})()}<h3 style="margin-top:16px">Strap buzz test</h3><p class="small mut" style="margin:4px 0 8px">Tap A first. Waiting for a sync to finish delays the test.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" data-buzz="a">A: buzz now</button><button class="btn ghost" data-buzz="e">E: long buzz</button><button class="btn ghost" data-buzz="b">B: alarm in 2 min</button><button class="btn ghost" data-buzz="c">C: read alarm</button><button class="btn ghost" data-buzz="d">D: ring alarm now</button><button class="btn ghost" data-buzz="stop">Stop</button></div><p class="small mut" style="margin:8px 0 0">The strap holds one alarm and buzzes even if the phone is away. Tap the strap twice to stop it.</p>`:''}</div>`;
+ ${NATIVE?`<div class="row" style="margin-top:10px"><button class="btn" data-act="planSave">Save & schedule</button><button class="btn ghost" data-act="openClock">Open Clock</button></div>${(()=>{const a=(strapStatus||{}).alarmAt;return `<p style="margin:12px 0 0;font-size:14px">${a&&a>Date.now()?`Strap alarm stored for <b>${new Date(a).toLocaleDateString(undefined,{weekday:'short'})+' '+timeOf(a)}</b>`:'Strap alarm: none stored yet. Tap Save & schedule while the strap is connected.'}</p>`})()}<details style="margin-top:14px"><summary>Strap does not buzz? Test it</summary><p class="small mut" style="margin:8px 0">Tap A first. Waiting for a sync to finish delays the test.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" data-buzz="a">A: buzz now</button><button class="btn ghost" data-buzz="e">E: long buzz</button><button class="btn ghost" data-buzz="b">B: alarm in 2 min</button><button class="btn ghost" data-buzz="c">C: read alarm</button><button class="btn ghost" data-buzz="d">D: ring alarm now</button><button class="btn ghost" data-buzz="stop">Stop</button></div><p class="small mut" style="margin:8px 0 0">The strap holds one alarm and buzzes even if the phone is away. Tap the strap twice to stop it.</p></details>`:''}</div>`;
  const upd=()=>{save();schedulePlan();renderPlan()};
  $('#plWake').onchange=e=>{P.wake=e.target.value;upd()};$('#plWind').onchange=e=>{P.windMin=+e.target.value;upd()};
  v.querySelectorAll('[data-pt]').forEach(c=>c.onchange=()=>{P[c.dataset.pt]=c.checked;upd()});
@@ -1092,14 +1119,14 @@ function glucoseCauses(k,e){const t=dayMs(k,e.a);const why=[];const near=(arr,be
  return why}
 function glucosePatterns(endK){const key='gp'+endK;if(memo.has(key))return memo.get(key);const ks=[...Array(14)].map((_,i)=>addDays(endK,-i)).filter(k=>S.gcurve[k]);const out=[];
  if(ks.length>=3){let dawn=0,dn=0;for(const k of ks){const c=S.gcurve[k];const a=c.slice(36,48).filter(x=>x>0),b=c.slice(72,84).filter(x=>x>0);if(a.length>=6&&b.length>=6){dn++;const meals=S.logs.some(l=>(l.k==='meal'||l.k==='sugar')&&l.t>=dayMs(k,180)&&l.t<=dayMs(k,420));if(!meals&&mean(b)-mean(a)>=20)dawn++}}
-  if(dn>=3&&dawn/dn>=.4)out.push({ic:'☀',t:'Dawn effect',d:`Glucose rose 20+ ${gUnit()==='mmol/L'?'(1.1 mmol/L)':'mg/dL'} between 3 and 7 AM on ${dawn} of ${dn} mornings without food. Morning hormones cause this.`,lvl:'info'});
+  if(dn>=3&&dawn/dn>=.4)out.push({ic:'sun',t:'Dawn effect',d:`Glucose rose 20+ ${gUnit()==='mmol/L'?'(1.1 mmol/L)':'mg/dL'} between 3 and 7 AM on ${dawn} of ${dn} mornings without food. Morning hormones cause this.`,lvl:'info'});
   const lows=ks.flatMap(k=>glucoseEvents(k).filter(e=>e.type==='low').map(e=>({k,e})));const nl=lows.filter(x=>x.e.night).length;
-  if(nl)out.push({ic:'☾',t:`${nl} night low${nl>1?'s':''} in ${ks.length} days`,d:'Lows while you sleep are easy to miss and lower recovery. Check evening food, late exercise and doses with your care team.',lvl:'warn'});
-  const pw=lows.filter(x=>x.e.why.some(w=>w.includes(' after '))).length;if(pw)out.push({ic:'⚡',t:`${pw} low${pw>1?'s':''} after exercise`,d:'Muscles keep pulling sugar from your blood for up to 12 h after training. A snack with carbs and protein after workouts helps.',lvl:'warn'});
+  if(nl)out.push({ic:'moon',t:`${nl} night low${nl>1?'s':''} in ${ks.length} days`,d:'Lows while you sleep are easy to miss and lower recovery. Check evening food, late exercise and doses with your care team.',lvl:'warn'});
+  const pw=lows.filter(x=>x.e.why.some(w=>w.includes(' after '))).length;if(pw)out.push({ic:'bolt',t:`${pw} low${pw>1?'s':''} after exercise`,d:'Muscles keep pulling sugar from your blood for up to 12 h after training. A snack with carbs and protein after workouts helps.',lvl:'warn'});
   const hrs=new Array(24).fill(0).map(()=>[]);for(const k of ks){const c=S.gcurve[k];c.forEach((v,i)=>{if(v>0)hrs[Math.floor(i/12)].push(v)})}const prof=hrs.map(a=>a.length>=6?mean(a):null);const top=prof.reduce((b,v,i)=>v!=null&&(b<0||v>prof[b])?i:b,-1);
-  if(top>=0&&prof[top]>160)out.push({ic:'⌚',t:`Highest around ${clockTxt(top+.5)}`,d:`Your average at that hour is ${gFmt(prof[top])} ${gUnit()}. Look at what you usually eat or do 1–2 h before.`,lvl:'info'});
-  const rises=ks.flatMap(k=>glucoseMeals(k));if(rises.length>=4)out.push({ic:'▲',t:`Meals raise you by ${gFmt(mean(rises.map(r=>r.rise)))} on average`,d:`${rises.filter(r=>r.rise>=60).length} of ${rises.length} rises were 60+ mg/dL. Protein or fibre first and a 10-minute walk after eating flatten spikes.`,lvl:rises.filter(r=>r.rise>=60).length/rises.length>.4?'warn':'info'});
-  const cvs=ks.map(k=>S.glucose[k]?.cv).filter(fin);if(cvs.length>=3&&mean(cvs)>36)out.push({ic:'~',t:`Swings are large (CV ${fmt(mean(cvs),0)}%)`,d:'Above 36% means unstable glucose. Regular meal times and fewer fast carbs help.',lvl:'warn'})}
+  if(top>=0&&prof[top]>160)out.push({ic:'clock',t:`Highest around ${clockTxt(top+.5)}`,d:`Your average at that hour is ${gFmt(prof[top])} ${gUnit()}. Look at what you usually eat or do 1–2 h before.`,lvl:'info'});
+  const rises=ks.flatMap(k=>glucoseMeals(k));if(rises.length>=4)out.push({ic:'up',t:`Meals raise you by ${gFmt(mean(rises.map(r=>r.rise)))} on average`,d:`${rises.filter(r=>r.rise>=60).length} of ${rises.length} rises were 60+ mg/dL. Protein or fibre first and a 10-minute walk after eating flatten spikes.`,lvl:rises.filter(r=>r.rise>=60).length/rises.length>.4?'warn':'info'});
+  const cvs=ks.map(k=>S.glucose[k]?.cv).filter(fin);if(cvs.length>=3&&mean(cvs)>36)out.push({ic:'wave',t:`Swings are large (CV ${fmt(mean(cvs),0)}%)`,d:'Above 36% means unstable glucose. Regular meal times and fewer fast carbs help.',lvl:'warn'})}
  memo.set(key,out);return out}
 function liveGlucose(){const L=S.cfg.glive;let v=null,t=null,tr='';if(L&&Date.now()-L.t<45*60000){v=L.v;t=L.t;tr=L.trend||''}
  else{const k=Object.keys(S.gcurve).sort().pop();if(k){const c=S.gcurve[k];for(let i=287;i>=0;i--)if(c[i]>0){v=c[i];t=dayMs(k,i*5);break}}}
@@ -1132,17 +1159,21 @@ function breathe(){const o=document.createElement('div');o.className='breathe';o
  c.style.transform='scale(.45)';const tm=setInterval(tick,4000);setTimeout(tick,50);o.querySelector('#bStop').onclick=()=>{clearInterval(tm);o.remove()}}
 
 /* ---------- start / stop an activity ---------- */
+let actAll=false;
 const ACTS=['Weightlifting','Running','Walking','Cycling','Football','Padel','Swimming','HIIT','Other'];
 function actCard(){const A=S.cfg.act;if(A){const m=Math.floor((Date.now()-A.t)/60000);return `<div class="card actrun"><div class="row between"><div><span class="small mut">In progress</span><h3 style="margin:2px 0 0">● ${esc(A.a)}</h3></div><div style="text-align:right"><div class="num" id="actClock" style="font-size:26px;font-weight:800">${pad(Math.floor(m/60))}:${pad(m%60)}</div></div></div><button class="btn wide" data-act="actStop" style="margin-top:12px;background:var(--r);color:#fff">Stop activity</button></div>`}
- return `<div class="card"><div class="ch"><h3>Start an activity</h3><span class="small mut">or PULSE finds it by itself</span></div><div class="chips" style="flex-wrap:wrap;display:flex;gap:8px">${ACTS.map(a=>`<button class="chip" data-start="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>`}
+ /* your 3 most used, the rest behind "All" (not a sideways scroller: that would take the day swipe) */
+ const n={};for(const w of S.workouts)if(w.t>Date.now()-60*864e5)n[w.a]=(n[w.a]||0)+1;
+ const list=[...ACTS].sort((a,b)=>(n[b]||0)-(n[a]||0)).slice(0,actAll?99:3);
+ return `<div class="card"><div class="ch"><h3>Start an activity</h3><button class="pill" data-act="actAll" aria-expanded="${actAll}" style="border:0">${actAll?'Less':'All'}</button></div><div class="chips" style="flex-wrap:wrap;overflow:visible">${list.map(a=>`<button class="chip" data-start="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>`}
 function stopAct(){const A=S.cfg.act;if(!A)return;const end=Date.now();const min=Math.max(1,Math.round((end-A.t)/60000));const w={id:'m'+A.t,t:A.t,end,d:dkey(new Date(A.t)),a:A.a,min,src:'manual'};S.workouts.push(w);enrichWorkout(w);delete S.cfg.act;S.workouts.sort((a,b)=>b.t-a.t);save();toast(`${A.a} saved · ${hmShort(min)}. Strain appears after the next strap sync.`);haptic('success');render()}
 setInterval(()=>{const el=document.getElementById('actClock');if(el&&S.cfg.act){const m=Math.floor((Date.now()-S.cfg.act.t)/60000);el.textContent=`${pad(Math.floor(m/60))}:${pad(m%60)}`}},15000);
 
 /* ---------- home: WHOOP-style cards ---------- */
 function healthMonitor(k){const d=S.days[k]||{};const base=(f)=>{const v=[];for(let i=1;i<=30;i++){const x=OUT[f]?.g(addDays(k,-i));if(fin(x))v.push(x)}return v.length>=5?{m:mean(v),s:sdev(v)||1}:null};
  const items=[['Resting HR','rhr',d.srhr??d.rhr,'bpm',0],['HRV','hrv',d.shrv??d.hrv,'ms',0],['Skin temp','tmp',d.tdev,'°C',1],['Sleep','asl',d.asl,'',0]];
- const cells=items.map(([n,f,v,u,dec])=>{let st='—',col='var(--mut)';if(fin(v)){if(f==='tmp'){st=Math.abs(v)<=.5?'in range':'off';col=Math.abs(v)<=.5?'var(--g)':'var(--y)'}else{const b=base(f);if(b){const z=(v-b.m)/b.s;const good=f==='rhr'?z<0:z>0;st=Math.abs(z)<=1.5?'in range':good?(z>0?'higher':'lower')+' (good)':z>0?'above':'below';col=Math.abs(z)<=1.5||good?'var(--g)':'var(--y)'}}}
-  const val=!fin(v)?'—':f==='asl'?hmShort(v):f==='tmp'?(v>0?'+':'')+v.toFixed(1)+' '+u:Math.round(v)+' '+u;return `<div class="hm"><span class="small mut">${n}</span><b>${val}</b><span class="small" style="color:${col}">● ${st}</span></div>`}).join('');
+ const cells=items.map(([n,f,v,u,dec])=>{let st='',col='var(--mut)';if(fin(v)){if(f==='tmp'){st=Math.abs(v)<=.5?'in range':'off';col=Math.abs(v)<=.5?'var(--g)':'var(--y)'}else{const b=base(f);if(b){const z=(v-b.m)/b.s;const good=f==='rhr'?z<0:z>0;st=Math.abs(z)<=1.5?'in range':good?(z>0?'higher':'lower')+' (good)':z>0?'above':'below';col=Math.abs(z)<=1.5||good?'var(--g)':'var(--y)'}}}
+  const val=!fin(v)?'—':f==='asl'?hmShort(v):f==='tmp'?(v>0?'+':'')+v.toFixed(1)+' '+u:Math.round(v)+' '+u;return `<div class="hm"><span class="small mut">${n}</span><b>${val}</b><span class="small" style="color:${col}">${st?'● '+st:fin(v)?'learning your normal':'no reading'}</span></div>`}).join('');
  const steps=S.steps[k];return `<div class="card"><div class="ch"><h3>Health monitor</h3><span class="small mut">vs your 30-day normal</span></div><div class="hmgrid">${cells}</div>${fin(steps)?`<p class="small mut" style="margin:10px 0 0">${Math.round(steps).toLocaleString()} steps</p>`:''}</div>`}
 function stressCard(k){const sd=stressDay(k);if(!sd)return `<button class="card" data-go="stress" style="width:100%;border:0;text-align:left;color:inherit"><div class="ch"><h3>Stress monitor</h3><span class="pill">needs data</span></div><p class="small mut" style="margin:0">Stress shows once PULSE has a few hours of calm, awake heart rate from your strap.</p></button>`;
  const cur=sd.last;return `<button class="card" data-go="stress" style="width:100%;border:0;text-align:left;color:inherit"><div class="ch"><h3>Stress monitor</h3><span class="small mut">${cur?'at '+clockTxt(cur.min/60):''}</span></div><div class="row" style="gap:14px;align-items:center"><div class="sbadge" style="background:${stressCol(cur?.v)}22;color:${stressCol(cur?.v)}"><b>${fmt(cur?.v,1)}</b><span>${stressLab(cur?.v)}</span></div><div style="flex:1"><div class="fig xs" id="homeStress"></div><p class="small mut" style="margin:4px 0 0">High ${hmShort(sd.hi)} · Medium ${hmShort(sd.mid)} · Low ${hmShort(sd.lo)}</p></div></div></button>`}
@@ -1153,8 +1184,15 @@ function activitiesCard(k){const items=[];const sl=sleepAnalysis(k);if(sl)items.
  items.sort((x,y)=>x.a-y.a);if(!items.length)return '';
  return `<div class="card"><div class="ch"><h3>Activities</h3><span class="small mut">${items.length}</span></div>${items.map(i=>`<button class="actrow" data-go="${i.go}"><span class="aic" style="background:${i.c}">${i.ic}</span><span class="an">${esc(i.n)}</span><span class="av">${esc(i.v)}</span><span class="at small mut">${timeOf(i.a)}<br>${timeOf(i.b)}</span></button>`).join('')}</div>`}
 const _renderHome0=renderHome;renderHome=function(){_renderHome0();const v=$('#v-home');const first=v.querySelector('.card');if(!first||first.classList.contains('empty')){if(first)first.insertAdjacentHTML('afterend',actCard());return}
- const k=sel;first.insertAdjacentHTML('afterend',(k===today()?glucoseNowCard()+actCard():'')+stressCard(k)+healthMonitor(k)+activitiesCard(k));
- const sd=stressDay(k);if(sd)draw('homeStress',(W,H)=>stressPath(W,H,sd.s,true))};
+ const k=sel,now=k===today(),run=now&&!!S.cfg.act;
+ /* order: scores → what is happening now → warnings → why → body → activities → start one → stress → charts */
+ const al=[...v.querySelectorAll(':scope>.alert')].pop();first.insertAdjacentHTML('afterend',(run?actCard():'')+(now?glucoseNowCard():''));
+ const at=$('#whyCard')||al||first;at.insertAdjacentHTML('afterend',healthMonitor(k)+activitiesCard(k)+(now&&!run?actCard():'')+stressCard(k));
+ const sd=stressDay(k);if(sd)draw('homeStress',(W,H)=>stressBars(W,H,sd.s))};
+/* small version: one bar per half hour. A line breaks into loose dots, because stress is only measured while you are awake and still. */
+function stressBars(W,H,s){const n=48,bw=W/n;let o=`<line x1="0" x2="${W}" y1="${H-1}" y2="${H-1}" stroke="var(--line)"/>`;
+ for(let i=0;i<n;i++){const v=s.slice(i*30,i*30+30).filter(x=>x!=null);if(v.length<3)continue;const m=mean(v),h=Math.max(4,m/3*(H-4));o+=`<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${(H-1-h).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2,bw*.35).toFixed(1)}" fill="${stressCol(m)}"/>`}
+ return o}
 function stressPath(W,H,s,mini){const L=mini?0:26,R=mini?0:6,T=mini?2:10,B=mini?2:20;const x=sc(0,1439,L,W-R),y=sc(0,3,H-B,T);let g='';
  if(!mini){for(const [a,b,c] of [[0,1,'#22c4c9'],[1,2,'#f5b81c'],[2,3,'#ff8a4c']])g+=`<rect x="${L}" y="${y(b)}" width="${W-L-R}" height="${y(a)-y(b)}" fill="${c}" opacity=".07"/>`;g+=[0,1,2,3].map(v=>`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" style="font:600 10px var(--font);fill:var(--mut)">${v}</text>`).join('');g+=[0,6,12,18,24].map(h=>`<text x="${x(Math.min(1439,h*60))}" y="${H-4}" text-anchor="middle" style="font:600 10px var(--font);fill:var(--mut)">${h===24?'':clockTxt(h)}</text>`).join('')}
  let seg='',prev=null;for(let i=0;i<1440;i+=2){const v=s[i];if(v==null){prev=null;continue}const px=x(i),py=y(v);if(prev){seg+=`<line x1="${prev[0]}" y1="${prev[1]}" x2="${px}" y2="${py}" stroke="${stressCol(v)}" stroke-width="${mini?2:2.5}" stroke-linecap="round"/>`}prev=[px,py]}
@@ -1173,19 +1211,19 @@ function renderStress(){const v=$('#v-stress');const k=sel,sd=stressDay(k);let h
 /* ---------- strain screen: Hevy details ---------- */
 const _renderStrain0=renderStrain;renderStrain=function(){_renderStrain0();const v=$('#v-strain');const k=sel;const hv=S.workouts.filter(w=>w.d===k&&w.ex&&w.ex.length);
  v.querySelectorAll('.card')[0]?.insertAdjacentHTML('afterend',actCard());
- if(!hv.length)return;let h='';for(const w of hv){h+=`<div class="card"><div class="ch"><h3>🏋 ${esc(w.a)}</h3><span class="small mut">${timeOf(w.t)} · ${hmShort(w.min)}</span></div><div class="row small mut" style="gap:14px;margin-bottom:6px"><span>Volume <b style="color:var(--ink)">${(w.vol||0).toLocaleString()} kg</b></span><span>Sets <b style="color:var(--ink)">${w.sets||0}</b></span>${fin(w.str)?`<span>Strain <b style="color:var(--ink)">${w.str.toFixed(1)}</b></span>`:''}${fin(w.avg)?`<span>Avg <b style="color:var(--ink)">${w.avg}</b> bpm</span>`:''}</div>
+ if(!hv.length)return;let h='';for(const w of hv){h+=`<div class="card"><div class="ch"><h3>${esc(w.a)}</h3><span class="small mut">${timeOf(w.t)} · ${hmShort(w.min)}</span></div><div class="row small mut" style="gap:14px;margin-bottom:6px"><span>Volume <b style="color:var(--ink)">${(w.vol||0).toLocaleString()} kg</b></span><span>Sets <b style="color:var(--ink)">${w.sets||0}</b></span>${fin(w.str)?`<span>Strain <b style="color:var(--ink)">${w.str.toFixed(1)}</b></span>`:''}${fin(w.avg)?`<span>Avg <b style="color:var(--ink)">${w.avg}</b> bpm</span>`:''}</div>
   ${w.ex.map(x=>{const best=x.sets.filter(s=>fin(s[0])&&fin(s[1])).sort((a,b)=>b[0]*(1+b[1]/30)-a[0]*(1+a[1]/30))[0];return `<details class="exd"><summary><span>${esc(x.n)}</span><span class="small mut">${x.sets.length} sets${best?` · best ${best[0]} kg × ${best[1]}`:''}</span></summary>${x.sets.map((s,i)=>`<div class="row between small" style="padding:4px 0"><span class="mut">${s[2]==='warmup'?'W':i+1}</span><span>${fin(s[0])?s[0]+' kg':''}${fin(s[1])?' × '+s[1]:''}${fin(s[3])?' '+Math.round(s[3])+' s':''}${fin(s[4])?' '+Math.round(s[4])+' m':''}</span></div>`).join('')}</details>`}).join('')}</div>`}
  v.insertAdjacentHTML('beforeend',h)};
 
 /* ---------- glucose screen: live, events, patterns ---------- */
 const _renderGlucose0=renderGlucose;renderGlucose=function(){_renderGlucose0();const v=$('#v-glucose');const k=sel;const any=Object.keys(S.glucose).length;let top='';
  if(k===today())top+=glucoseNowCard();
- if(!integ.dexcom?.connected&&NATIVE)top+=`<div class="card"><div class="ch"><h3>Live Dexcom readings</h3><span class="pill">off</span></div><p class="small" style="margin:0 0 10px">Get a reading every 5 minutes, with low and high alerts, through Dexcom Share. Needs Share turned on in the Dexcom ONE+ app.</p><button class="btn wide" data-go="data">Connect Dexcom</button></div>`;
+ if(!integ.dexcom?.connected&&NATIVE)top+=`<div class="card"><div class="ch"><h3>Live Dexcom readings</h3><span class="pill">off</span></div><p class="small" style="margin:0 0 10px">Get a reading every 5 minutes, with low and high alerts, through Dexcom Share. Needs Share turned on in the Dexcom ONE+ app.</p><button class="btn wide" data-go="data/glucose">Connect Dexcom</button></div>`;
  v.insertAdjacentHTML('afterbegin',top);if(!any)return;
  const ev=glucoseEvents(k).filter(e=>e.type!=='fast'||Math.abs(e.rate)>=3);let h='';
  h+=`<div class="card"><div class="ch"><h3>Events</h3><span class="small mut">${ev.length?ev.length+' today':'none'}</span></div>${ev.length?ev.map(e=>{const col=e.type==='low'?'var(--r)':e.type==='high'?'var(--y)':'var(--teal)';const ttl=e.type==='low'?(e.lvl===2?'Very low':'Low')+(e.night?' at night':''):e.type==='high'?(e.lvl===2?'Very high':'High'):(e.dir>0?'Fast rise':'Fast drop');
   return `<div class="gev"><span class="gdot" style="background:${col}"></span><div><b>${ttl}</b> <span class="small mut">${clockTxt(e.a/60)}${e.b-e.a>5?'–'+clockTxt(e.b/60):''} · ${e.type==='fast'?(e.rate>0?'+':'')+gFmt(Math.abs(e.rate))+'/min':(e.type==='low'?'lowest ':'peak ')+gFmt(e.v)}</span>${e.why&&e.why.length?`<p class="small" style="margin:3px 0 0">Likely: ${esc(e.why.join(' · '))}</p>`:''}</div></div>`}).join(''):'<p class="small mut" style="margin:0">No lows, highs or fast swings. Nice.</p>'}</div>`;
- const pats=glucosePatterns(k);if(pats.length)h+=`<div class="card"><div class="ch"><h3>Patterns</h3><span class="small mut">last 14 days</span></div>${pats.map(p=>`<div class="gev"><span class="gic" style="color:${p.lvl==='warn'?'var(--y)':'var(--teal)'}">${p.ic}</span><div><b>${esc(p.t)}</b><p class="small mut" style="margin:3px 0 0">${esc(p.d)}</p></div></div>`).join('')}</div>`;
+ const pats=glucosePatterns(k);if(pats.length)h+=`<div class="card"><div class="ch"><h3>Patterns</h3><span class="small mut">last 14 days</span></div>${pats.map(p=>`<div class="gev"><span class="gic" style="color:${p.lvl==='warn'?'var(--y)':'var(--teal)'}">${glyph(p.ic)}</span><div><b>${esc(p.t)}</b><p class="small mut" style="margin:3px 0 0">${esc(p.d)}</p></div></div>`).join('')}</div>`;
  h+=`<div class="card"><h3>Ask the coach</h3><div class="chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${['Why did I go low?','What caused my highs this week?','How do my workouts affect glucose?','Does sleep change my glucose?'].map(q=>`<button class="chip" data-gq="${esc(q)}">${esc(q)}</button>`).join('')}</div><p class="small dim" style="margin:10px 0 0">PULSE is not a medical device. Follow your Dexcom alarms and your care team.</p></div>`;
  const after=v.querySelectorAll('.card')[top?(top.match(/class="card"/g)||[]).length:0];if(after)after.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('beforeend',h)};
 
@@ -1207,7 +1245,7 @@ const _renderData0=renderData;renderData=function(){_renderData0();const v=$('#v
 document.addEventListener('click',e=>{const st=e.target.closest('[data-start]');if(st){S.cfg.act={t:Date.now(),a:st.dataset.start};save();haptic('success');toast(st.dataset.start+' started');render();return}
  const gq=e.target.closest('[data-gq]');if(gq){go('coach');setTimeout(()=>{if(typeof ask==='function'&&$('#askIn'))ask(gq.dataset.gq)},300);return}
  const b=e.target.closest('[data-act]');if(!b)return;const t=b.dataset.act;
- if(t==='actStop')stopAct();else if(t==='breathe')breathe();
+ if(t==='actStop')stopAct();else if(t==='actAll'){actAll=!actAll;render()}else if(t==='breathe')breathe();
  else if(t==='dxIn'){const u=$('#dxU').value.trim(),p=$('#dxP').value;if(!u||!p){toast('Enter your Dexcom username and password');return}post({type:'dexcomLogin',user:u,pass:p,region:$('#dxR').value});toast('Connecting to Dexcom…')}
  else if(t==='dxOut')post({type:'dexcomLogout'});else if(t==='dxPoll'){post({type:'dexcomPoll'});toast('Checking Dexcom…')}
  else if(t==='hvIn'){const k=$('#hvK').value.trim();if(k.length<20){toast('Paste the full Hevy API key');return}post({type:'hevyKey',key:k});toast('Connecting to Hevy…')}
@@ -1292,7 +1330,7 @@ function ichTicks(span,W){const mins=[5,10,15,30,60,120,180,240,360,720];const m
 function nearest(pts,t){let lo=0,hi=pts.length-1;if(hi<0)return null;while(hi-lo>1){const m=(lo+hi)>>1;if(pts[m][0]<t)lo=m;else hi=m}const c=Math.abs(pts[lo][0]-t)<=Math.abs(pts[hi][0]-t)?pts[lo]:pts[hi];return c}
 function ichart(id,cfg){const host=document.getElementById(id);if(!host)return null;ROS.get(id)?.disconnect();host.innerHTML='';host.classList.add('ich');
  const st={v0:cfg.v0??cfg.t0,v1:cfg.v1??cfg.t1,cur:null};const NSs='http://www.w3.org/2000/svg';const svg=document.createElementNS(NSs,'svg');host.appendChild(svg);const tip=document.createElement('div');tip.className='ichtip';host.appendChild(tip);
- if(cfg.zoom!==false){const z=document.createElement('div');z.className='ichz';z.innerHTML='<button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button><button data-z="0" aria-label="Reset zoom">⟲</button>';host.appendChild(z);if(cfg.stages)z.style.top='24px';
+ if(cfg.zoom!==false){const z=document.createElement('div');z.className='ichz';z.innerHTML='<button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button><button data-z="0" aria-label="Reset zoom">'+glyph('reset')+'</button>';host.appendChild(z);if(cfg.stages)z.style.top='24px';
   z.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const c=st.cur??(st.v0+st.v1)/2,span=st.v1-st.v0;if(b.dataset.z==='0')setView(cfg.t0,cfg.t1);else{const f=b.dataset.z==='+'?.5:2;setView(c-(c-st.v0)*f,c-(c-st.v0)*f+span*f)}haptic('light');paint()})}
  const L=cfg.L??34,R=cfg.R??(cfg.yR?36:10),T=cfg.T??(cfg.stages?26:10),B=22;let W=0,H=0;
  const setView=(a,b)=>{const full=cfg.t1-cfg.t0,mn=Math.min(full,cfg.minSpan||20*60000);let span=clamp(b-a,mn,full);if(b-a<mn){const c=(a+b)/2;a=c-span/2}b=a+span;if(a<cfg.t0){a=cfg.t0;b=a+span}if(b>cfg.t1){b=cfg.t1;a=b-span}st.v0=a;st.v1=b};
@@ -1306,10 +1344,10 @@ function ichart(id,cfg){const host=document.getElementById(id);if(!host)return n
   for(const b of cfg.bands||[]){if(b.b<st.v0||b.a>st.v1)continue;const y0=b.y0!=null?yl(b.y0):T,y1=b.y1!=null?yl(b.y1):H-B;o+=`<rect x="${xOf(b.a)}" y="${Math.min(y0,y1)}" width="${Math.max(1,xOf(b.b)-xOf(b.a))}" height="${Math.abs(y1-y0)}" fill="${b.color}" opacity="${b.op??.15}" ${b.rx?`rx="${b.rx}"`:''}/>`}
   if(cfg.stages){const s=cfg.stages;let r0=null;for(let i=0;i<=s.arr.length;i++){const v=i<s.arr.length?s.arr[i]:-9;if(r0&&v===r0.v)continue;if(r0&&r0.v>=0){const a=s.t0+r0.i*s.step,b=s.t0+i*s.step;if(b>=st.v0&&a<=st.v1)o+=`<rect x="${xOf(a)}" y="4" width="${Math.max(.8,xOf(b)-xOf(a))}" height="14" fill="${STG[r0.v][1]}"/>`}r0={v,i}}}
   for(const ln of cfg.lines||[]){const y=ln.y==='R'?yr:yl;if(!y)continue;const pts=ln.pts;const gapMax=ln.maxGap||5*60000;const vis=[];for(let i=0;i<pts.length;i++){const p=pts[i];if(p[0]<st.v0-gapMax||p[0]>st.v1+gapMax)continue;vis.push(p)}
-   const step=Math.max(1,Math.floor(vis.length/(W*1.2)));let d='',prev=null,seg='';
+   const step=Math.max(1,Math.floor(vis.length/(W*1.2)));let d='',prev=null,seg='',fill='',ax=null;const shut=()=>{if(ax!=null&&prev)fill+=`L${prev[0].toFixed(1)} ${H-B}L${ax.toFixed(1)} ${H-B}Z`;ax=null};/* each unbroken piece gets its own area */
    for(let i=0;i<vis.length;i+=step){let t=vis[i][0],v=vis[i][1];if(step>1){let s=0,n=0;for(let j=i;j<Math.min(vis.length,i+step);j++)if(fin(vis[j][1])){s+=vis[j][1];n++}v=n?s/n:null}
-    if(!fin(v)){prev=null;continue}const px=xOf(t),py=y(v);if(ln.colorFn){if(prev&&t-prev[2]<=gapMax)seg+=`<line x1="${prev[0]}" y1="${prev[1]}" x2="${px}" y2="${py}" stroke="${ln.colorFn(v)}" stroke-width="${ln.w||2}" stroke-linecap="round"/>`}else d+=(prev&&t-prev[2]<=gapMax?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);prev=[px,py,t]}
-   if(ln.area&&d){o+=`<path d="${d}L${prev?prev[0]:0} ${H-B}L${L} ${H-B}Z" fill="${ln.color}" opacity=".12"/>`}o+=seg+(d?`<path d="${d}" fill="none" stroke="${ln.color}" stroke-width="${ln.w||1.8}" stroke-linejoin="round" ${ln.dash?'stroke-dasharray="4 4"':''}/>`:'')}
+    if(!fin(v)){if(prev&&t-prev[2]<=gapMax)continue;shut();prev=null;continue}const px=xOf(t),py=y(v),join=prev&&t-prev[2]<=gapMax;if(ln.area){if(!join){shut();ax=px}fill+=(join?'L':'M')+px.toFixed(1)+' '+py.toFixed(1)}if(ln.colorFn){if(prev&&t-prev[2]<=gapMax)seg+=`<line x1="${prev[0]}" y1="${prev[1]}" x2="${px}" y2="${py}" stroke="${ln.colorFn(v)}" stroke-width="${ln.w||2}" stroke-linecap="round"/>`}else d+=(prev&&t-prev[2]<=gapMax?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);prev=[px,py,t]}
+   if(ln.area&&d){shut();o+=`<path d="${fill}" fill="${ln.color}" opacity=".12"/>`}o+=seg+(d?`<path d="${d}" fill="none" stroke="${ln.color}" stroke-width="${ln.w||1.8}" stroke-linejoin="round" ${ln.dash?'stroke-dasharray="4 4"':''}/>`:'')}
   for(const m of cfg.marks||[]){if(m.t<st.v0||m.t>st.v1)continue;const x=xOf(m.t);o+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="${m.color}" stroke-dasharray="2 3" opacity=".8"/><circle cx="${x}" cy="${T+4}" r="4" fill="${m.color}"/>`}
   if(st.cur!=null&&st.cur>=st.v0&&st.cur<=st.v1){const x=xOf(st.cur);o+=`<line x1="${x}" x2="${x}" y1="${cfg.stages?4:T}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.2" opacity=".75"/>`;
    for(const ln of cfg.lines||[]){const y=ln.y==='R'?yr:yl;const p=nearest(ln.pts,st.cur);if(p&&fin(p[1])&&Math.abs(p[0]-st.cur)<=(ln.maxGap||5*60000))o+=`<circle cx="${xOf(p[0])}" cy="${y(p[1])}" r="4.5" fill="${ln.colorFn?ln.colorFn(p[1]):ln.color}" stroke="var(--bg)" stroke-width="2"/>`}}
@@ -1357,7 +1395,7 @@ function psGuess(k){const sl=sleepAnalysis(k);if(sl)return {s:sl.startMs,e:sl.en
 const hhmmOf=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 function psFromInput(k,val,isBed){const [h,m]=val.split(':').map(Number);const base=fromKey(k).getTime();let t=base+(h*60+m)*60000;if(isBed&&h>=12)t-=864e5;return t}
 function openProcessSleep(k){k=k||sel;const g=psGuess(k);PS={k,s:g.s,e:g.e};post({type:'syncStrap'});
- const o=document.createElement('div');o.className='psheet';o.id='psheet';o.innerHTML=`<div class="pscard"><div class="row between"><h3 style="margin:0">Process sleep</h3><button class="btn ghost" data-ps="close" style="padding:6px 12px">✕</button></div>
+ const o=document.createElement('div');o.className='psheet';o.id='psheet';o.innerHTML=`<div class="pscard"><div class="row between"><h3 style="margin:0">Process sleep</h3><button class="btn ghost" data-ps="close" aria-label="Close" style="padding:6px 12px">${glyph("x")}</button></div>
  <p class="small mut" style="margin:4px 0 10px">Night before ${esc(dayLabel(k))}. Tap or drag on the chart to move the nearest edge, or type the times.</p>
  <div class="fig tall" id="psChart"></div>
  <div class="row" style="gap:10px;margin-top:10px"><label style="flex:1"><span class="small mut">Fell asleep</span><input type="time" id="psBed" value="${hhmmOf(PS.s)}"></label><label style="flex:1"><span class="small mut">Woke up</span><input type="time" id="psWake" value="${hhmmOf(PS.e)}"></label></div>
@@ -1401,9 +1439,9 @@ renderSleep=function(){const v=$('#v-sleep');const k=sel,d=S.days[k]||{};let sl=
  h+=`<div class="card"><div class="ch"><h3>Stages</h3><span class="small mut">restorative ${hmShort(restor)} · ${Math.round(restor/Math.max(1,aslM)*100)}%</span></div><div class="stgbar">${parts.map(([s,,m])=>`<i style="width:${m/tot*100}%;background:${STG[s][1]}"></i>`).join('')}</div>
   ${parts.map(([s,n,m])=>{const f={0:'awk',1:'lt',2:'dp',3:'rem'}[s];const av=avgOf(f,k);const diff=av!=null?m-av:null;return `<div class="stgrow"><span class="sdot" style="background:${STG[s][1]}"></span><span class="sn">${n}</span><b>${hmShort(m)}</b><span class="mut small" style="width:38px;text-align:right">${Math.round(m/tot*100)}%</span><span class="small" style="width:64px;text-align:right;color:${diff==null?'var(--mut)':(s===0?diff<=0:diff>=0)?'var(--g)':'var(--y)'}">${diff==null?'':(diff>=0?'+':'−')+hmShort(Math.abs(Math.round(diff)))}</span></div>`}).join('')}
   <p class="small dim" style="margin:6px 0 0">Right column: vs your 30-day average. Stages are estimated from heart rate, HRV and movement.</p></div>`;
- if(sl)h+=`<div class="card"><div class="ch"><h3>Night explorer</h3><span class="small mut">drag · pinch · ⟲</span></div><div class="chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${Object.entries(NM).map(([key,[n]])=>`<button class="chip" data-nm="${key}" aria-pressed="${nightMetric===key}">${n}</button>`).join('')}</div><div class="fig tall" id="nightX"></div></div>`;
+ if(sl)h+=`<div class="card"><div class="ch"><h3>Night explorer</h3><span class="small mut">drag or pinch</span></div><div class="chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${Object.entries(NM).map(([key,[n]])=>`<button class="chip" data-nm="${key}" aria-pressed="${nightMetric===key}">${n}</button>`).join('')}</div><div class="fig tall" id="nightX"></div></div>`;
  const tdev=fin(d.stmp)&&avgOf('stmp',k)!=null?d.stmp-avgOf('stmp',k):null;
- h+=`<div class="stat-grid" style="margin-bottom:12px">${[['Efficiency',fmt(d.eff)+'%','asleep while in bed'],['Woke up',fmt(d.dist)+'×','during the night'],['Lowest heart rate',fmt(d.srhr??d.rhr)+' bpm',avgOf('srhr',k)!=null?`usual ${fmt(avgOf('srhr',k))}`:''],['Night HRV',fmt(d.shrv??d.hrv)+' ms',avgOf('shrv',k)!=null?`usual ${fmt(avgOf('shrv',k))}`:''],['Skin temp',fin(d.stmp)?d.stmp.toFixed(1)+' °C':'—',tdev!=null?`${tdev>=0?'+':''}${tdev.toFixed(1)} vs usual`:''],['Consistency',fmt(d.cons)+'%','same times as last 4 nights'],['Bedtime vs usual',fin(d.onDev)?(Math.abs(d.onDev)<20?'on time':(d.onDev>0?'+':'−')+hmShort(Math.abs(d.onDev))):'—',''],['Caffeine at bedtime',fin(d.cafBed)?d.cafBed+' mg':'—',fin(d.cafLast)?`last cup ${d.cafLast} h before bed`:'']].map(([a,b,c])=>`<div class="stat"><span>${a}</span><b class="num">${esc(b)}</b>${c?`<i class="mut">${esc(c)}</i>`:''}</div>`).join('')}</div>`;
+ h+=`<div class="stat-grid" style="margin-bottom:12px">${[['Efficiency',fmt(d.eff)+'%','asleep while in bed'],['Woke up',fmt(d.dist)+'×','during the night'],['Lowest heart rate',fmt(d.srhr??d.rhr)+' bpm',avgOf('srhr',k)!=null?`usual ${fmt(avgOf('srhr',k))}`:''],['Night HRV',fmt(d.shrv??d.hrv)+' ms',avgOf('shrv',k)!=null?`usual ${fmt(avgOf('shrv',k))}`:''],['Skin temp',fin(d.stmp)?d.stmp.toFixed(1)+' °C':'—',tdev!=null?`${tdev>=0?'+':''}${tdev.toFixed(1)} vs usual`:''],['Consistency',fmt(d.cons)+'%','bed and wake times, last 4 nights'],['Bedtime vs usual',fin(d.onDev)?(Math.abs(d.onDev)<20?'on time':(d.onDev>0?'+':'−')+hmShort(Math.abs(d.onDev))):'—','your usual bedtime'],['Caffeine at bedtime',fin(d.cafBed)?d.cafBed+' mg':'—',fin(d.cafLast)?`last cup ${d.cafLast} h before bed`:'']].map(([a,b,c])=>`<div class="stat"><span>${a}</span><b class="num">${esc(b)}</b>${c?`<i class="mut">${esc(c)}</i>`:''}</div>`).join('')}</div>`;
  h+=sleepHistory();v.innerHTML=h;
  if(sl)drawNight(sl);drawSleepHistory()};
 function drawNight(sl){const t0=sl.startMs-20*60000,t1=sl.endMs+20*60000;const [name,col,field,sm,fm]=NM[nightMetric];const pts=series(field,t0,t1,sm,nightMetric==='hrv'?'median':'mean');
@@ -1416,7 +1454,7 @@ function hrDayChart(id,k){const t0=fromKey(k).getTime(),t1=t0+1440*60000;const p
  for(const w of S.workouts.filter(w=>w.d===k))bands.push({a:w.t,b:w.end||w.t+(w.min||45)*60000,color:'var(--b)',op:.22});
  const marks=S.logs.filter(l=>l.t>=t0&&l.t<t1).map(l=>({t:l.t,color:'var(--y)'}));
  ichart(id,{t0,t1:Math.min(t1,Math.max(Date.now(),t0+6*3600e3)),yL:{...ext},lines:[{pts,color:'var(--r)',name:'Heart rate',fmt:v=>Math.round(v)+' bpm',maxGap:4*60000}],bands,marks,
-  tipExtra:t=>{const w=S.workouts.find(w=>w.d===k&&t>=w.t&&t<=(w.end||w.t+(w.min||45)*60000));const l=S.logs.find(l=>Math.abs(l.t-t)<6*60000);return [w?`⚡ ${esc(w.a)}`:'',l?`● ${esc(logLabel(l))}`:''].filter(Boolean).join('<br>')}})}
+  tipExtra:t=>{const w=S.workouts.find(w=>w.d===k&&t>=w.t&&t<=(w.end||w.t+(w.min||45)*60000));const l=S.logs.find(l=>Math.abs(l.t-t)<6*60000);return [w?esc(w.a):'',l?`● ${esc(logLabel(l))}`:''].filter(Boolean).join('<br>')}})}
 function glucoseDayChart(id,k){const c=S.gcurve[k];if(!c)return;const t0=fromKey(k).getTime(),t1=t0+1440*60000;const pts=c.map((v,i)=>[t0+i*300000,v>0?v:null]);const vv=c.filter(x=>x>0);if(!vv.length)return;
  const lo=Math.min(50,...vv)-5,hi=Math.max(220,...vv)+10;const marks=S.logs.filter(l=>l.t>=t0&&l.t<t1&&['meal','late_meal','sugar','caffeine','alcohol'].includes(l.k)).map(l=>({t:l.t,color:'var(--y)'}));
  const bands=[{a:t0,b:t1,y0:70,y1:180,color:'var(--teal)',op:.1}];for(const w of S.workouts.filter(w=>w.d===k))bands.push({a:w.t,b:w.end||w.t+(w.min||45)*60000,color:'var(--b)',op:.18});
@@ -1424,11 +1462,11 @@ function glucoseDayChart(id,k){const c=S.gcurve[k];if(!c)return;const t0=fromKey
  ichart(id,{t0,t1:Math.min(t1,Math.max(Date.now(),t0+6*3600e3)),minSpan:30*60000,yL:{min:lo,max:hi,ticks:[70,180].concat(hi>260?[250]:[]),fmt:v=>gFmt(v)},lines:[{pts,colorFn:gc,color:'var(--teal)',name:'Glucose',fmt:v=>gFmt(v)+' '+gUnit(),w:2.4,maxGap:16*60000}],bands,marks,
   tipExtra:t=>{const l=S.logs.find(l=>Math.abs(l.t-t)<10*60000);return l?`● ${esc(logLabel(l))}`:''}})}
 function stressChart(id,k,sd){const t0=fromKey(k).getTime();const pts=sd.s.map((v,i)=>[t0+i*60000,v]);
- ichart(id,{t0,t1:t0+1440*60000,yL:{min:0,max:3,ticks:[0,1,2,3]},lines:[{pts,colorFn:stressCol,color:'#f5b81c',name:'Stress',fmt:v=>v.toFixed(1)+' '+stressLab(v),w:2.4,maxGap:6*60000}],
+ ichart(id,{t0,t1:t0+1440*60000,yL:{min:0,max:3,ticks:[0,1,2,3]},lines:[{pts,colorFn:stressCol,color:'#f5b81c',name:'Stress',fmt:v=>v.toFixed(1)+' '+stressLab(v),w:2.4,maxGap:20*60000}],
   bands:[{a:t0,b:t0+864e5,y0:0,y1:1,color:'#22c4c9',op:.06},{a:t0,b:t0+864e5,y0:1,y1:2,color:'#f5b81c',op:.06},{a:t0,b:t0+864e5,y0:2,y1:3,color:'#ff8a4c',op:.06}]})}
 const _renderHome1=renderHome;renderHome=function(){_renderHome1();const k=sel;if(S.intraday[k]?.hr)hrDayChart('homeHR',k);
  if(k===today()&&!S.demo&&new Date().getHours()>=5){const d=S.days[k]||{};const sl=sleepAnalysis(k);if((!sl&&!fin(d.asl)&&!d.inProg)||sl?.partial){const first=$('#v-home .card');const D=sleepDiag(k);
-  first?.insertAdjacentHTML('afterend',`<div class="card" style="border:1px solid rgba(139,141,255,.4)"><div class="ch"><h3>☾ ${sl?.partial?'Sleep looks cut short':'Sleep not found yet'}</h3></div><p class="small" style="margin:0 0 10px">${esc(D.msg)}</p><div class="row" style="gap:8px">${NATIVE?'<button class="btn ghost" data-act="syncStrapNow" style="flex:1">Sync now</button>':''}<button class="btn" data-act="procSleep" style="flex:1">Process sleep</button></div></div>`)}}};
+  first?.insertAdjacentHTML('afterend',`<div class="card" style="border:1px solid rgba(139,141,255,.4)"><div class="ch"><h3>${sl?.partial?'Sleep looks cut short':'Sleep not found yet'}</h3></div><p class="small" style="margin:0 0 10px">${esc(D.msg)}</p><div class="row" style="gap:8px">${NATIVE?'<button class="btn ghost" data-act="syncStrapNow" style="flex:1">Sync now</button>':''}<button class="btn" data-act="procSleep" style="flex:1">Process sleep</button></div></div>`)}}};
 const _renderGlucose1=renderGlucose;renderGlucose=function(){_renderGlucose1();if(S.gcurve[sel]&&$('#gDay'))glucoseDayChart('gDay',sel)};
 const _renderStress1=renderStress;renderStress=function(){_renderStress1();const sd=stressDay(sel);if(sd&&$('#stressDay'))stressChart('stressDay',sel,sd)};
 document.addEventListener('click',e=>{const nm=e.target.closest('[data-nm]');if(nm){nightMetric=nm.dataset.nm;document.querySelectorAll('[data-nm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nm===nightMetric));const sl=sleepAnalysis(sel);if(sl)drawNight(sl);return}
@@ -1477,10 +1515,10 @@ function logAnalysis(keys){try{const ks=[...new Set([...(keys||[]),today(),addDa
 /* ---------- "Something looks wrong?" ---------- */
 function reportSheet(){if($('#repSheet'))return;const k=sel;const box=document.createElement('div');box.id='repSheet';box.className='psheet';
  box.innerHTML=`<div class="pscard">
-  <div class="ch"><h3>Something looks wrong?</h3><button class="ib" data-rep="x" aria-label="Close">✕</button></div>
+  <div class="ch"><h3>Something looks wrong?</h3><button class="ib" data-rep="x" aria-label="Close">${glyph('x')}</button></div>
   <p class="small mut" style="margin:0 0 8px">Screen: <b>${esc(SUBS[view]||view)}</b> · day <b>${esc(k)}</b>. Say what is wrong and what really happened (for example "I slept 23:30 to 07:10" or "no workout at 15:00, I was at work").</p>
   <textarea id="repTxt" rows="4" style="width:100%" placeholder="What is wrong?"></textarea>
-  <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-rep="save" style="flex:1">Save to debug log</button><button class="btn ghost" data-rep="share" style="flex:1">Save &amp; share log</button></div></div>`;
+  <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-rep="share" style="flex:1">Save &amp; send</button><button class="btn ghost" data-rep="save" style="flex:1">Only save</button></div></div>`;
  document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add('on'));box.addEventListener('click',e=>{if(e.target===box)closeRep()})}
 function closeRep(){const o=$('#repSheet');if(!o)return;o.classList.remove('on');o.id='repSheetClosing';document.activeElement?.blur?.();setTimeout(()=>o.remove(),380)}
 function reportSave(){const k=sel;const txt=($('#repTxt')?.value||'').trim();const tm=ms=>new Date(ms).toTimeString().slice(0,5);
@@ -1493,7 +1531,25 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-rep]');if(
  if(t==='open'){reportSheet();return}
  if(t==='x'){closeRep();return}
  reportSave();closeRep();
- if(t==='share'&&NATIVE){setTimeout(()=>post({type:'shareRaw'}),400);toast('Saved. Choose where to send the debug log.')}else toast('Saved to the debug log. Thank you!')});
+ if(t==='share'&&NATIVE){setTimeout(()=>hubInfo.url?sendLogs():post({type:'shareRaw'}),400);toast(hubInfo.url?'Saved. Sending to your PC…':'Saved. Choose where to send the debug log.')}else toast('Saved to the debug log. Thank you!')});
+
+/* ---------- one tap: send the debug files to PULSE Hub on the PC, where Claude reads them (LogSender.swift) ---------- */
+let LS={state:'',sent:0,total:0,bytes:0,error:'',code:0,at:0},lsT=0;
+function sendLogs(){if(LS.state==='sending')return;if(!hubInfo.url){toast('First connect your PC');go('data/pc');return}
+ appLogFlush();LS={state:'sending',sent:0,total:0,bytes:0,error:'',code:0,at:Date.now()};post({type:'sendLogs'});lsDraw();clearTimeout(lsT);
+ /* an older iPhone app does not know this message and never answers: use the share sheet */
+ lsT=setTimeout(()=>{LS={...LS,state:'old'};lsDraw();toast('One-tap sending needs the newest PULSE app. Share it this time.');post({type:'shareRaw'})},4000)}
+function logSendMsg(m){clearTimeout(lsT);LS={...LS,...m};lsDraw();
+ if(m.state==='done'){haptic('success');toast('Logs are on your PC. Tell Claude: check my logs');logEvent('pc',`logs sent: ${m.sent} files`)}
+ else if(m.state==='failed'){haptic('warning');toast(lsWhy());logEvent('pc',`sending logs failed after ${m.sent} of ${m.total}: code ${m.code} ${m.error||''}`)}}
+function lsWhy(){return LS.code===401?'Wrong code. Connect your PC again.':LS.code===404?'PULSE Hub on your PC is old. Close it and start it again.':LS.code===0?'Could not reach your PC. Is PULSE Hub open, and is the iPhone on the same Wi-Fi?':'Your PC could not save the logs'+(LS.error?': '+LS.error:'.')}
+function lsDraw(){const e=$('#lsBox');if(e)e.innerHTML=lsHtml()}
+function lsHtml(){const s=LS.state,on=s==='sending';const mb=(LS.bytes/1048576).toFixed(1);
+ const line=on?(LS.total?`Sending file ${Math.min(LS.sent+1,LS.total)} of ${LS.total}. Keep PULSE open.`:'Looking for your PC…'):s==='done'?`Sent ${LS.sent} files (${mb} MB) at ${timeOf(LS.at)}. Now tell Claude: <b>check my logs</b>.`:s==='failed'?esc(lsWhy()):s==='old'?'Update PULSE in AltStore to send with one tap.':hubInfo.url?`Goes to your PC at ${esc(hubInfo.url.replace(/^https?:\/\//,''))}.`:'Connect your PC once. After that it is one tap.';
+ return `<button class="btn wide" data-act="sendLogs" ${on?'disabled':''}>${on?'Sending…':hubInfo.url?(s==='failed'?'Try again':'Send logs to my PC'):'Connect my PC'}</button>${on?`<div class="prog" style="margin-top:10px"><i style="width:${LS.total?Math.round(LS.sent/LS.total*100):4}%"></i></div>`:''}<p class="small" role="status" style="margin:10px 0 0;color:${s==='failed'?'var(--y)':s==='done'?'var(--g)':'var(--mut)'}">${line}</p>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="sendLogs"]'))sendLogs()});
+if(window.pulseNative){const _rL=window.pulseNative.receive;window.pulseNative.receive=m=>{if(m&&m.type==='logSend'){logSendMsg(m);return}_rL(m);
+ if(m&&m.type==='hub'){LS={...LS,state:''};if(m.paired)toast('PC connected');if(view==='data')renderData()}}}
 const _render1=render;render=function(){_render1();try{if(!TABS.includes(view))return;const v=$('#v-'+view);if(!v||v.querySelector('.repRow'))return;
  v.insertAdjacentHTML('beforeend','<div class="repRow" style="text-align:center;margin:18px 0 6px"><button class="btn ghost" data-rep="open" style="font-size:14px;padding:8px 14px">Something looks wrong?</button></div>')}catch(e){}};
 logEvent('app',`page started, version ${document.querySelector('meta[name="pulse-version"]')?.content||'?'}, ${NATIVE?'iPhone app':'browser'}, ${navigator.userAgent.match(/OS [\d_]+/)?.[0]||''}`);
@@ -1561,12 +1617,12 @@ autoWorkouts=function(k){const iz=S.intraday[k];if(!iz?.hr)return [];const hr=iz
  return out};
 
 /* ---------- "Not a workout" / "Not a nap" on the Activities card ---------- */
-activitiesCard=function(k){const items=[];const sl=sleepAnalysis(k);if(sl)items.push({ic:'☾',c:'var(--s)',n:'Sleep',a:sl.startMs,b:sl.endMs,v:hmShort(sl.asl),go:'sleep'});
- for(const n of napsOf(k))items.push({ic:'z',c:'var(--s)',n:'Nap · auto',a:n.t,b:n.t+n.min*60000,v:n.min+' m',go:'sleep',no:`data-nonap="${n.t}"`});
- for(const w of S.workouts.filter(w=>w.d===k))items.push({ic:w.src==='hevy'?'🏋':'⚡',c:'var(--b)',n:w.a+(w.src==='auto'?' · auto':w.src==='hevy'?' · Hevy':''),a:w.t,b:woEnd(w),v:fin(w.str)?w.str.toFixed(1):hmShort(w.min),go:'strain',no:w.src==='auto'?`data-nowo="${w.t}"`:''});
+activitiesCard=function(k){const items=[];const sl=sleepAnalysis(k);if(sl)items.push({ic:'moon',c:'var(--s)',n:'Sleep',a:sl.startMs,b:sl.endMs,v:hmShort(sl.asl),go:'sleep'});
+ for(const n of napsOf(k))items.push({ic:'moon',c:'var(--s)',n:'Nap · auto',a:n.t,b:n.t+n.min*60000,v:n.min+' m',go:'sleep',no:`data-nonap="${n.t}"`});
+ for(const w of S.workouts.filter(w=>w.d===k))items.push({ic:w.src==='hevy'?'dumbbell':'bolt',c:'var(--b)',n:w.a+(w.src==='auto'?' · auto':w.src==='hevy'?' · Hevy':''),a:w.t,b:woEnd(w),v:fin(w.str)?w.str.toFixed(1):hmShort(w.min),go:'strain',no:w.src==='auto'?`data-nowo="${w.t}"`:''});
  items.sort((x,y)=>x.a-y.a);if(!items.length)return '';
- return `<div class="card"><div class="ch"><h3>Activities</h3><span class="small mut">${items.length}</span></div>${items.map(i=>`<div class="row" style="gap:6px;align-items:center"><button class="actrow" data-go="${i.go}" style="flex:1"><span class="aic" style="background:${i.c}">${i.ic}</span><span class="an">${esc(i.n)}</span><span class="av">${esc(i.v)}</span><span class="at small mut">${timeOf(i.a)}<br>${timeOf(i.b)}</span></button>${i.no?`<button class="ib" ${i.no} aria-label="Not this" title="Not right? Remove it" style="color:var(--mut);font-size:18px">✕</button>`:''}</div>`).join('')}
- ${items.some(i=>i.no)?'<p class="small dim" style="margin:6px 0 0">✕ = not a workout / not a nap. PULSE remembers it.</p>':''}</div>`};
+ return `<div class="card"><div class="ch"><h3>Activities</h3><span class="small mut">${items.length}</span></div>${items.map(i=>`<div class="row" style="gap:6px;align-items:center"><button class="actrow" data-go="${i.go}" style="flex:1"><span class="aic" style="background:${i.c}">${glyph(i.ic)}</span><span class="an">${esc(i.n)}</span><span class="av">${esc(i.v)}</span><span class="at small mut">${timeOf(i.a)}<br>${timeOf(i.b)}</span></button>${i.no?`<button class="ib" ${i.no} aria-label="Not this" title="Not right? Remove it" style="color:var(--mut)">${glyph('x')}</button>`:''}</div>`).join('')}
+ ${items.some(i=>i.no)?'<p class="small dim" style="margin:6px 0 0">Wrong? Tap the × to remove it. PULSE remembers.</p>':''}</div>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nowo],[data-nonap]');if(!b)return;e.stopPropagation();e.preventDefault();
  const t=+(b.dataset.nowo||b.dataset.nonap),wo=!!b.dataset.nowo,k=dkey(new Date(t));
  const f=wo?'noWo':'noNap';S.cfg[f]=(S.cfg[f]||[]).concat([t]).slice(-300);
@@ -1608,7 +1664,7 @@ if(window.pulseNative){const _r3=window.pulseNative.receive;window.pulseNative.r
    that topic. "#data" with no topic still shows every card (old links and tests). */
 let setSec='';
 const SET_SECS={strap:'Strap',glucose:'Glucose',workouts:'Workouts',body:'Your body',pc:'Sync to your PC',backup:'Import & backup',app:'App updates',help:'Help & debug log'};
-const CARD_SEC=[[/^Your strap/,'strap'],[/^(Dexcom live|Glucose alerts|Dexcom glucose|Connect your Dexcom|Dexcom & Hevy|Glucose unit|Dexcom Clarity history)/,'glucose'],[/^Hevy/,'workouts'],[/^(Settings|Your body)$/,'body'],[/^Sync to your PC/,'pc'],[/^(Import|Backup)$/,'backup'],[/^App screens/,'app'],[/^(Help|Things that did not work|About)/,'help']];
+const CARD_SEC=[[/^Your strap/,'strap'],[/^(Dexcom live|Glucose alerts|Dexcom glucose|Connect your Dexcom|Dexcom & Hevy|Glucose unit|Dexcom Clarity history)/,'glucose'],[/^Hevy/,'workouts'],[/^(Settings|Your body)$/,'body'],[/^Sync to your PC/,'pc'],[/^(Import|Backup)$/,'backup'],[/^App screens/,'app'],[/^(Help|Send logs|Things that did not work|About)/,'help']];
 const IC={
  alarm:'<path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="7"/><path d="M5 4 2.5 6.5M19 4l2.5 2.5"/>',
  chart:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/>',
@@ -1650,7 +1706,7 @@ function msgTo(id){return {t:'',set textContent(s){this.t=s;const m=document.get
 document.addEventListener('change',async e=>{if(e.target&&e.target.id==='clarIn'){const o=msgTo('clarMsg');const fs=[...e.target.files];e.target.value='';await importFiles(fs,o);o.textContent=o.t;toast(o.t.length>90?o.t.slice(0,88)+'…':o.t)}});
 function helpCard(){const top=typeof uxTop==='function'?uxTop(8):[];
  return `<div class="card"><h3>Help</h3><p class="small mut" style="margin:6px 0 12px">Something looks wrong, or a screen did not do what you expected? Report it. PULSE saves what you saw with a snapshot of the day into the debug log.</p>
- <button class="btn wide" data-rep="open">Something looks wrong?</button>${NATIVE?'<button class="btn ghost wide" data-act="shareRaw" style="margin-top:8px">Share debug log</button>':''}</div>
+ <button class="btn wide" data-rep="open">Something looks wrong?</button></div>${NATIVE?`<div class="card"><h3>Send logs to Claude</h3><p class="small mut" style="margin:6px 0 12px">Sends the debug log and your PULSE data to your own PC, where Claude Code can read it.</p><div id="lsBox">${lsHtml()}</div><button class="btn ghost wide" data-act="shareRaw" style="margin-top:12px">Share it another way</button></div>`:''}
  <div class="card"><h3>Things that did not work</h3><p class="small mut" style="margin:6px 0 0">PULSE notes taps and swipes that did nothing, so the next version can fix them. Only what you tapped, never your health data.</p>${top.length?`<ul class="uxlist">${top.map(([k,n])=>`<li><span>${esc(k)}</span><b>${n}×</b></li>`).join('')}</ul>`:'<p class="small dim" style="margin:8px 0 0">Nothing yet.</p>'}</div>
  <div class="card"><h3>About</h3><p class="small mut" style="margin:6px 0 0">PULSE talks to your strap using the protocol notes of the open-source Goose project. Not made by WHOOP. Not medical advice.</p></div>`}
 
